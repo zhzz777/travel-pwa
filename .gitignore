@@ -1,0 +1,41 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 私人攻略、导出文件及本地地图配置
+.env*
+!/.env.example
+*.private.*
+原帖配图/
+青岛旅行攻略.md
+原帖配图索引.md
+青岛/
+青岛PWA实施包/
+backup/
+backups/
+coverage/
+
+# 本地浏览器验收产物
+/.playwright-cli/
+/output/playwright/

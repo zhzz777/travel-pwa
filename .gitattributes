@@ -1,0 +1,2 @@
+# 将源文件以 LF 存入 Git，兼容 Windows 开发与 Linux 发布构建。
+* text=auto eol=lf

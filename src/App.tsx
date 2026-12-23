@@ -1,0 +1,200 @@
+import type { MapSession } from './map/placeMap'
+import { liveQuery } from 'dexie'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { CoastIllustration } from './components/CoastIllustration'
+import { EmptyState } from './components/EmptyState'
+import { Icon } from './components/Icon'
+import { readCatalog, readUserPlaces } from './data/catalog'
+import type { Catalog, UserPlaces } from './data/catalog'
+import { GuidesPage, GuidePage, ReferencePage, RoutePage } from './pages/GuidesPages'
+import { PlacesPage } from './pages/PlacesPage'
+import { PlacePage } from './pages/PlacePage'
+
+import { getLibraryStatus } from './data/db'
+import type { LibraryStatus } from './data/db'
+import { importLocalFile } from './data/importClient'
+import type { ImportProgress } from './data/importer'
+import { demoGuide, demoPlaces } from './data/demo'
+import { ImportPage } from './pages/ImportPage'
+import { MapPage } from './pages/MapPage'
+import { initialMapState } from './map/viewState'
+
+const UserPlacesPage = lazy(() => import('./pages/UserPlacesPage').then(({ UserPlacesPage }) => ({ default: UserPlacesPage })))
+const PwaStatus = lazy(() => import('./components/PwaStatus'))
+const BackupPage = lazy(() => import('./pages/BackupPage').then(({ BackupPage }) => ({ default: BackupPage })))
+
+const tabs = [
+  { to: '/map', label: '地图', icon: 'map' },
+  { to: '/guides', label: '攻略', icon: 'book' },
+  { to: '/plan', label: '行程', icon: 'calendar' },
+  { to: '/saved', label: '收藏', icon: 'heart' },
+] as const
+
+function Detail({ kind, demo }: { kind: 'guide' | 'place'; demo: boolean }) {
+  const { id } = useParams()
+  const { search, state } = useLocation()
+  const navigate = useNavigate()
+  const fallback = (kind === 'guide' ? '/guides' : '/map') + search
+  const item = demo && (kind === 'guide'
+    ? (demoGuide.id === id ? demoGuide : undefined)
+    : demoPlaces.find((place) => place.id === id))
+
+  return <section>
+    <button className="button secondary back" onClick={() => state?.fromPage ? navigate(-1) : navigate(fallback, { replace: true })}>
+      <Icon name="back" width="18" height="18" /> 返回
+    </button>
+    {item ? <article className="detail">
+      <div className="detail-art"><CoastIllustration /></div>
+      <h1>{item.name}</h1>
+      <p>{item.text}</p>
+    </article> :
+      <EmptyState icon={kind === 'guide' ? 'book' : 'pin'} title={kind === 'guide' ? '找不到这篇攻略' : '找不到这个地点'}
+        text="请检查浏览模式或先导入攻略。" />}
+  </section>
+}
+
+function AppShell() {
+  const location = useLocation()
+  // 演示只读取内置虚构数据。正式界面和演示视图各自持有状态。
+  const demo = new URLSearchParams(location.search).get('demo') === '1'
+  const [demoMap, setDemoMap] = useState(initialMapState)
+  const [personalMap, setPersonalMap] = useState(initialMapState)
+  const setMap = demo ? setDemoMap : setPersonalMap
+  const suffix = demo ? '?demo=1' : ''
+  const content = useRef<HTMLElement>(null)
+  const mapSession = useRef<MapSession>({})
+  const [mapOpened, setMapOpened] = useState(false)
+  const scrollPositions = useRef(new Map<string, number>())
+  const routeKey = location.key
+  const navigate = useNavigate()
+  const currentPath = useRef(location.pathname)
+  const importing = useRef(false)
+  const [library, setLibrary] = useState<LibraryStatus>()
+  const [storageUnavailable, setStorageUnavailable] = useState(false)
+  const [loadedCatalog, setLoadedCatalog] = useState<Catalog>()
+  const [catalogError, setCatalogError] = useState<string>()
+  const [userPlaces, setUserPlaces] = useState<UserPlaces>()
+  const batchId = library?.active?.batchId
+  // 换包时只显示新批次的目录，避免新旧信息在同个页面混用。
+  const catalog = !demo && loadedCatalog?.batchId === batchId ? loadedCatalog : undefined
+  const catalogStatus = <p role="status">{batchId && catalogError === batchId
+    ? '暂时无法读取攻略目录，请刷新页面重试。' : '正在读取本地攻略…'}</p>
+
+  useEffect(() => {
+    if (!batchId || demo) return
+    const subscription = liveQuery(() => readCatalog(batchId)).subscribe({
+      next: setLoadedCatalog, error: () => setCatalogError(batchId),
+    })
+    return () => subscription.unsubscribe()
+  }, [batchId, demo])
+
+  useEffect(() => {
+    if (demo) return
+    const subscription = liveQuery(readUserPlaces).subscribe({
+      next: setUserPlaces, error: () => setUserPlaces(undefined),
+    })
+    return () => subscription.unsubscribe()
+  }, [demo])
+  const [progress, setProgress] = useState<ImportProgress | null>(null)
+  const [importError, setImportError] = useState<string | null>(null)
+
+  useEffect(() => {
+    // 监听已提交的批次，刷新和其他标签页更新都能读取当前版本。
+    const subscription = liveQuery(() => getLibraryStatus()).subscribe({
+      next: (value) => { setLibrary(value); setStorageUnavailable(false) },
+      error: () => setStorageUnavailable(true),
+    })
+    return () => subscription.unsubscribe()
+  }, [])
+
+  useLayoutEffect(() => { currentPath.current = location.pathname }, [location.pathname])
+
+  async function startImport(file: File) {
+    if (importing.current) return
+    importing.current = true
+    setImportError(null)
+    setProgress({ phase: 'reading', done: 0, total: 0 })
+    try {
+      await importLocalFile(file, setProgress)
+      if (currentPath.current === '/import') navigate('/map', { replace: true })
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : '导入失败，请重试。')
+    } finally {
+      importing.current = false
+      setProgress(null)
+    }
+  }
+
+  useLayoutEffect(() => {
+    // 按历史项复原滚动。详情返回与直接进入页面有各自的位置。
+    const element = content.current
+    if (element) element.scrollTop = scrollPositions.current.get(routeKey) ?? 0
+  }, [routeKey])
+
+  return <div className="app-shell">
+    <header className="app-header">
+      <Link className="brand" to={demo ? '/map?demo=1' : '/import'}>
+        <span className="brand-icon"><Icon name="pin" width="20" height="20" /></span>
+        青岛旅行
+      </Link>
+      {demo && <Link className="exit-demo" to="/import">退出演示</Link>}
+    </header>
+    <main ref={content} className="app-content"
+      onScroll={(event) => scrollPositions.current.set(routeKey, event.currentTarget.scrollTop)}>
+      <Suspense fallback={null}><PwaStatus /></Suspense>
+      <Suspense fallback={<p role="status">正在打开页面…</p>}>
+      <Routes>
+        <Route path="/" element={library || storageUnavailable
+          ? <Navigate to={library?.active ? '/map' : '/import'} replace />
+          : <p role="status">正在读取本地攻略…</p>} />
+        <Route path="/import" element={<ImportPage library={library} progress={progress} onImport={startImport}
+          error={importError ?? (storageUnavailable ? '无法读取本地存储。请检查浏览器设置。' : null)} />} />
+        <Route path="/map" element={!demo && library?.active
+          ? (catalog ? <PlacesPage library={library} catalog={catalog} user={userPlaces} session={mapSession} wasOpened={mapOpened} onOpen={() => setMapOpened(true)} /> : catalogStatus)
+          : <MapPage demo={demo} state={demo ? demoMap : personalMap}
+            update={(patch) => setMap((current) => ({ ...current, ...patch }))} />} />
+        <Route path="/guides" element={demo ? <section>
+          <h1>旅行攻略</h1>
+          <Link className="guide-card" to={'/guide/' + demoGuide.id + suffix} state={{ fromPage: true }}>
+            <div className="guide-art"><CoastIllustration /></div>
+            <div className="guide-title"><strong>{demoGuide.name}</strong><Icon name="arrow" width="18" height="18" /></div>
+          </Link>
+        </section> : catalog ? <GuidesPage catalog={catalog} /> : batchId || (!library && !storageUnavailable)
+          ? catalogStatus : <section><h1>旅行攻略</h1>
+            <EmptyState icon="book" title="还没有攻略" text="导入后，可以在这里浏览图文和路线。" />
+          </section>} />
+        <Route path="/guides/section/:id" element={demo ? <Detail demo={false} kind="guide" /> : catalog ? <ReferencePage catalog={catalog} />
+          : batchId || (!library && !storageUnavailable) ? catalogStatus : <Detail demo={false} kind="guide" />} />
+        <Route path="/guides/route/:id" element={demo ? <Detail demo={false} kind="guide" /> : catalog ? <RoutePage catalog={catalog} />
+          : batchId || (!library && !storageUnavailable) ? catalogStatus : <Detail demo={false} kind="guide" />} />
+        <Route path="/plan" element={!demo ? <UserPlacesPage catalog={catalog} user={userPlaces} mode="plan" />
+          : <section><h1>我的行程</h1>
+            <EmptyState icon="calendar" title="还没有行程" text="你添加的每日行程会显示在这里。" action={null} />
+          </section>} />
+        <Route path="/saved" element={!demo ? <UserPlacesPage catalog={catalog} user={userPlaces} mode="saved" />
+          : <section><h1>我的收藏</h1>
+            <EmptyState icon="heart" title="还没有收藏" text="收藏的地点会显示在这里。" action={null} />
+          </section>} />
+        <Route path="/backup" element={demo ? <Navigate to="/saved?demo=1" replace /> : <BackupPage catalog={catalog} />} />
+        <Route path="/guide/:id" element={demo ? <Detail demo kind="guide" /> : catalog ? <GuidePage catalog={catalog} />
+          : batchId || (!library && !storageUnavailable) ? catalogStatus : <Detail demo={false} kind="guide" />} />
+        <Route path="/place/:id" element={demo ? <Detail demo kind="place" /> : catalog ? <PlacePage catalog={catalog} user={userPlaces} />
+          : batchId || (!library && !storageUnavailable) ? catalogStatus : <Detail demo={false} kind="place" />} />
+        <Route path="*" element={<Navigate to={'/map' + suffix} replace />} />
+      </Routes>
+      </Suspense>
+    </main>
+    <nav className="tab-bar" aria-label="主导航">
+      {tabs.map(({ to, label, icon }) => <NavLink key={to} to={to + suffix}
+        className={(to === '/guides' && location.pathname.startsWith('/guide/')) || (to === '/map' && location.pathname.startsWith('/place/'))
+          ? 'detail-active' : undefined}>
+        <Icon name={icon} /><span>{label}</span>
+      </NavLink>)}
+    </nav>
+  </div>
+}
+
+export default function App() {
+  return <HashRouter><AppShell /></HashRouter>
+}

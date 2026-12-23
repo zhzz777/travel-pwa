@@ -1,0 +1,114 @@
+import { localDay } from '../data/personal'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { useParams } from 'react-router-dom'
+import { ArticleLink, BackButton } from '../components/CatalogControls'
+import { EmptyState } from '../components/EmptyState'
+import { PhotoGallery } from '../components/PhotoGallery'
+import { LocationReview } from '../components/LocationReview'
+import { addPlaceToPlan, categoryLabel, toggleSaved } from '../data/catalog'
+import type { Catalog, UserPlaces } from '../data/catalog'
+import type { Place } from '../data/schema'
+import { navigationLinks } from '../map/navigation'
+
+function ActionPanel({ place, user }: { place: Place; user?: UserPlaces }) {
+  const [planning, setPlanning] = useState(false)
+  const [working, setWorking] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [showAddress, setShowAddress] = useState(false)
+  const saved = user?.saved.some((entry) => entry.placeId === place.id) ?? false
+  const [today] = useState(localDay)
+
+  async function save() {
+    setWorking(true)
+    setError('')
+    try {
+      await toggleSaved(place.id)
+      setMessage(saved ? '已取消收藏。' : '已收藏。')
+    } catch {
+      setError('收藏未能保存，请重试。')
+    } finally { setWorking(false) }
+  }
+
+  async function addToPlan(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const date = new FormData(event.currentTarget).get('date')
+    if (typeof date !== 'string' || !date) return
+    setWorking(true)
+    setError('')
+    try {
+      const added = await addPlaceToPlan(place.id, date)
+      setMessage(added ? '已加入 ' + date + ' 的行程。' : '当天的行程已有这个地点。')
+      setPlanning(false)
+    } catch {
+      setError('行程未能保存，请重试。')
+    } finally { setWorking(false) }
+  }
+
+  const navigation = navigationLinks(place)
+  async function copyAddress() {
+    if (place.status !== 'verified') return
+    setError('')
+    setMessage('')
+    setShowAddress(false)
+    try {
+      await navigator.clipboard.writeText(place.address)
+      setMessage('已复制地址。')
+    } catch {
+      // 剪贴板未授权时保留可选择的地址，不丢失后续操作入口。
+      setShowAddress(true)
+      setMessage('可以在下方手动复制地址。')
+    }
+  }
+
+  return <section className="article-block" aria-label="地点操作">
+    <div className="action-row">
+      <button className="button secondary" aria-pressed={saved} disabled={!user || working}
+        onClick={save}>{saved ? '已收藏' : '收藏'}</button>
+      <button className="button secondary" aria-expanded={planning} disabled={working}
+        onClick={() => setPlanning(!planning)}>加入行程</button>
+      {navigation ? <>
+        <a className="button primary" href={navigation.app} target="_blank" rel="noopener noreferrer">打开高德导航</a>
+        <a className="button secondary" href={navigation.web} target="_blank" rel="noopener noreferrer">网页路线</a>
+        <button type="button" className="button secondary" onClick={copyAddress}>复制地址</button>
+      </>
+        : <button className="button secondary" disabled aria-describedby="navigation-note">导航</button>}
+    </div>
+    {showAddress && place.status === 'verified' && <input className="copy-address" aria-label="地点地址" readOnly value={place.address} onFocus={(event) => event.currentTarget.select()} />}
+    {!navigation && <p id="navigation-note" className="source-note">地点核对后可使用导航。</p>}
+    {planning && <form className="plan-date action-row" onSubmit={addToPlan}>
+      <label>行程日期 <input type="date" name="date" required defaultValue={today} /></label>
+      <button className="button primary" type="submit" disabled={working}>保存行程</button>
+    </form>}
+    {message && <p role="status">{message}</p>}
+    {error && <p role="alert">{error}</p>}
+  </section>
+}
+
+export function PlacePage({ catalog, user }: { catalog: Catalog; user?: UserPlaces }) {
+  const { id } = useParams()
+  const place = id ? catalog.placeById.get(id) : undefined
+  if (!place) return <section><BackButton to="/map" />
+    <EmptyState icon="pin" title="找不到这个地点" text="攻略包可能已更新，请返回地点列表。" action={null} />
+  </section>
+  return <section className="article-page">
+    <BackButton to="/map" />
+    <h1>{place.name}</h1>
+    <p className="place-meta">{categoryLabel[place.category]} · {place.status === 'pending' ? '位置待核对' : place.address}</p>
+    {place.status === 'pending' && place.address && <p className="place-meta">地址线索：{place.address}</p>}
+    <PhotoGallery key={catalog.batchId + place.id} batchId={catalog.batchId} photoIds={place.photoIds} />
+    {place.summary && <section className="article-block"><h2>建议</h2>
+      <p>{place.summary}</p>
+      <p className="source-note">以上为原笔记或同组攻略中的记录，消费和营业情况以实际为准。</p>
+    </section>}
+    <ActionPanel key={place.id} place={place} user={user} />
+    <LocationReview key={place.id + place.name} place={place} override={catalog.overrideById.get(place.id)} />
+    {place.guideIds.length > 0 && <section className="article-block"><h2>相关攻略</h2>
+      <ul className="place-list">{place.guideIds.map((id) => {
+        const guide = catalog.guideById.get(id)
+        return guide && <li key={id}><ArticleLink to={'/guide/' + encodeURIComponent(id)} title={guide.title} /></li>
+      })}</ul>
+    </section>}
+  </section>
+}
