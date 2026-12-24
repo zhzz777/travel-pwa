@@ -1,3 +1,4 @@
+import { useCloud } from './app/useCloud'
 import { PlaceSheet } from './components/PlaceSheet'
 import { searchQingdaoPlaces } from './map/poiSearch'
 import { useOnline } from './app/network'
@@ -5,7 +6,7 @@ import type { MapSession } from './map/placeMap'
 import type { CandidatePreviews } from './map/pendingMap'
 import type { LocationCandidate } from './data/locationOverrides'
 import { liveQuery } from 'dexie'
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CoastIllustration } from './components/CoastIllustration'
 import { EmptyState } from './components/EmptyState'
@@ -176,21 +177,23 @@ function AppShell() {
 
   useLayoutEffect(() => { currentPath.current = location.pathname }, [location.pathname])
 
-  async function startImport(file: File) {
+  const startImport = useCallback(async (file: File) => {
     if (importing.current) return
     importing.current = true
     setImportError(null)
     setProgress({ phase: 'reading', done: 0, total: 0 })
     try {
-      await importLocalFile(file, setProgress)
+      const result = await importLocalFile(file, setProgress)
       if (currentPath.current === '/import') navigate('/map', { replace: true })
+      return result
     } catch (error) {
       setImportError(error instanceof Error ? error.message : '导入失败，请重试。')
     } finally {
       importing.current = false
       setProgress(null)
     }
-  }
+  }, [navigate])
+  const cloud = useCloud(!!library && !demo && online, startImport)
 
   useLayoutEffect(() => {
     // 按历史项复原滚动。详情返回与直接进入页面有各自的位置。
@@ -214,7 +217,7 @@ function AppShell() {
         <Route path="/" element={library || storageUnavailable
           ? <Navigate to={library?.active ? '/map' : '/import'} replace />
           : <p role="status">正在读取本地攻略…</p>} />
-        <Route path="/import" element={<ImportPage library={library} progress={progress} onImport={startImport}
+        <Route path="/import" element={<ImportPage library={library} progress={progress} cloud={cloud} onImport={async file => { if (await startImport(file) && cloud.linked) cloud.disconnect() }}
           error={importError ?? (storageUnavailable ? '无法读取本地存储。请检查浏览器设置。' : null)} />} />
         <Route path="/map" element={!demo && library?.active
           ? (catalog ? <PlacesPage library={library} catalog={catalog} user={userPlaces} session={mapSession} wasOpened={mapOpened} onOpen={() => setMapOpened(true)}

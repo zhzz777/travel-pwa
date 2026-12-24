@@ -1,3 +1,4 @@
+import type { CloudControls } from '../app/useCloud'
 import { Link } from 'react-router-dom'
 import { CoastIllustration } from '../components/CoastIllustration'
 import { Icon } from '../components/Icon'
@@ -5,13 +6,14 @@ import { LibraryStatusCard } from '../components/LibraryStatus'
 import type { LibraryStatus } from '../data/db'
 import type { ImportProgress } from '../data/importer'
 
-export function ImportPage({ library, progress, error, onImport }: {
+export function ImportPage({ cloud, library, progress, error, onImport }: {
+  cloud: CloudControls
   library?: LibraryStatus
   progress: ImportProgress | null
   error: string | null
   onImport: (file: File) => void
 }) {
-  const busy = progress !== null
+  const busy = progress !== null || cloud.busy
   return <section aria-labelledby="import-title" className="import-page">
     <div className="import-hero">
       <CoastIllustration />
@@ -23,9 +25,32 @@ export function ImportPage({ library, progress, error, onImport }: {
       <span className="hero-label">青岛 · 海岸示意</span>
     </div>
     <div className="import-content">
-      <h1 id="import-title">导入青岛攻略</h1>
+      <h1 id="import-title">我的青岛攻略</h1>
       <p>把收藏的景点、咖啡和行程放在一起，出门时随手翻看。</p>
       {library?.active && <LibraryStatusCard library={library} />}
+      <section className="sync-card" aria-label="私人攻略同步">
+        <h2><Icon name="lock" width="18" />私人攻略同步</h2>
+        {cloud.linked ? <>
+          <p>已配对，联网打开时自动检查新版本。</p>
+          <div className="action-row">
+            <button className="button primary" disabled={busy} onClick={() => cloud.sync()}>检查更新</button>
+            <button className="button secondary" disabled={busy} onClick={cloud.disconnect}>关闭本机同步</button>
+          </div>
+        </> : <form onSubmit={event => {
+          event.preventDefault()
+          const form = event.currentTarget
+          const code = String(new FormData(form).get('code')).trim().replace(/[\s-]/g, '').toLowerCase()
+          form.reset()
+          void cloud.sync(code)
+        }}>
+          <p>在电脑上双击「生成手机配对码」，输入或粘贴配对码即可自动下载。收藏、备注和行程只保留在本机。</p>
+          <input name="code" type="password" autoComplete="one-time-code" placeholder="一次性配对码"
+            aria-label="一次性配对码" required maxLength={64} disabled={busy} />
+          <button className="button primary" disabled={busy}>配对并下载攻略</button>
+        </form>}
+        <p role="status">{cloud.status}</p>
+      </section>
+      {cloud.linked && <p>手动导入成功后将关闭本机自动同步。</p>}
       <label className="import-file">
         <span className="tile-icon"><Icon name="upload" /></span>
         <span><strong>{library?.active ? '选择新版攻略文件' : '选择攻略文件'}</strong><small>JSON · 从「文件」中选取</small></span>
