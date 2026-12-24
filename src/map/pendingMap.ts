@@ -39,7 +39,8 @@ export function pendingMap(places: Place[], candidates: CandidatePreviews) {
   const unlocated: Place[] = []
   for (const place of places) {
     if (place.status !== 'pending') continue
-    const candidate = candidates.get(place.id)
+    // 私人攻略包的参考位置随批次保存，只用于地图展示。
+    const candidate = candidates.get(place.id) ?? place.mapHint
     if (candidate && qingdaoCoord.safeParse(candidate.coord).success) {
       pins.push({ id: place.id, name: place.name, coord: candidate.coord,
         preview: { kind: 'candidate', placeIds: [place.id], address: candidate.address } })

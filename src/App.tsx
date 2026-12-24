@@ -1,8 +1,10 @@
+import { searchQingdaoPlaces } from './map/poiSearch'
+import { useOnline } from './app/network'
 import type { MapSession } from './map/placeMap'
 import type { CandidatePreviews } from './map/pendingMap'
 import type { LocationCandidate } from './data/locationOverrides'
 import { liveQuery } from 'dexie'
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CoastIllustration } from './components/CoastIllustration'
 import { EmptyState } from './components/EmptyState'
@@ -88,6 +90,45 @@ function AppShell() {
   const catalogStatus = <p role="status">{batchId && catalogError === batchId
     ? '暂时无法读取攻略目录，请刷新页面重试。' : '正在读取本地攻略…'}</p>
 
+  const online = useOnline()
+  const looking = !demo && online && showPending && location.pathname === '/map' && !location.search.includes('view=list')
+  const [automatic, setAutomatic] = useState<{ batchId: string; places: CandidatePreviews }>()
+  const resolved = useRef<{ batchId: string; places: CandidatePreviews }>(null)
+  useEffect(() => {
+    if (!catalog || !looking) return
+    let cancelled = false
+    const results = new Map(resolved.current?.batchId === catalog.batchId ? resolved.current.places : undefined)
+    const normalize = (value: string) => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
+    async function resolve() {
+      if (!catalog) return
+      // 仅查询私人包明确指定的公开店名，按门牌过滤。候选只在本次会话显示。
+      for (const place of catalog.places) {
+        if (cancelled) return
+        if (place.status !== 'pending' || !place.mapLookup || results.has(place.id)) continue
+        const { query, name, address } = place.mapLookup
+        try {
+          const found = (await searchQingdaoPlaces(query)).filter((item) =>
+            !/停业|歇业|关闭|暂停开放/.test(item.poiName) &&
+            normalize(item.poiName).includes(normalize(name)) && normalize(item.address).includes(normalize(address)))
+          if (cancelled) return
+          if (found.length === 1) {
+            results.set(place.id, found[0])
+            resolved.current = { batchId: catalog.batchId, places: new Map(results) }
+            setAutomatic(resolved.current)
+          }
+        } catch {
+          // 网络或 SDK 暂不可用时，保留本地参考点和地点名。
+        }
+        await new Promise((done) => window.setTimeout(done, 1200))
+      }
+    }
+    void resolve()
+    return () => { cancelled = true }
+    // 已完成的候选只在重新进入地图时读取，避免每次命中都重启队列。
+  }, [catalog, looking])
+  const previews = useMemo(() => new Map([...(automatic?.batchId === batchId ? automatic?.places ?? [] : []), ...candidatePreviews]),
+    [automatic, batchId, candidatePreviews])
+
   function showCandidate(place: Place, candidate: LocationCandidate) {
     if (!batchId || place.status !== 'pending') return
     // 地图预览仅保存在本次会话，独立于已核对地点和个人备份。
@@ -172,7 +213,7 @@ function AppShell() {
           error={importError ?? (storageUnavailable ? '无法读取本地存储。请检查浏览器设置。' : null)} />} />
         <Route path="/map" element={!demo && library?.active
           ? (catalog ? <PlacesPage library={library} catalog={catalog} user={userPlaces} session={mapSession} wasOpened={mapOpened} onOpen={() => setMapOpened(true)}
-            showPending={showPending} onShowPending={setShowPending} candidatePreviews={candidatePreviews} /> : catalogStatus)
+            showPending={showPending} onShowPending={setShowPending} candidatePreviews={previews} /> : catalogStatus)
           : <MapPage demo={demo} state={demo ? demoMap : personalMap}
             update={(patch) => setMap((current) => ({ ...current, ...patch }))} />} />
         <Route path="/guides" element={demo ? <section>
@@ -200,7 +241,7 @@ function AppShell() {
         <Route path="/backup" element={demo ? <Navigate to="/saved?demo=1" replace /> : <BackupPage catalog={catalog} />} />
         <Route path="/guide/:id" element={demo ? <Detail demo kind="guide" /> : catalog ? <GuidePage catalog={catalog} />
           : batchId || (!library && !storageUnavailable) ? catalogStatus : <Detail demo={false} kind="guide" />} />
-        <Route path="/place/:id" element={demo ? <Detail demo kind="place" /> : catalog ? <PlacePage catalog={catalog} user={userPlaces} onPreview={showCandidate} />
+        <Route path="/place/:id" element={demo ? <Detail demo kind="place" /> : catalog ? <PlacePage catalog={catalog} user={userPlaces} previews={previews} onPreview={showCandidate} />
           : batchId || (!library && !storageUnavailable) ? catalogStatus : <Detail demo={false} kind="place" />} />
         <Route path="*" element={<Navigate to={'/map' + suffix} replace />} />
       </Routes>

@@ -124,14 +124,14 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
       </div>}
       <div className="map-with-selection">
       <TravelMap points={pins} onSelect={selectPins} position={position} onLocation={setPosition}
-        session={session} wasOpened={wasOpened} onOpen={onOpen} />
+        session={session} wasOpened={wasOpened || confirmed > 0} onOpen={onOpen} />
       {first && <section className="map-selection" aria-label="地图地点卡">
         <div className="page-heading">
           <h2>{selected.length > 1 ? '相邻地点' : first.preview?.kind === 'area' ? `${first.name}片区` : first.name}</h2>
           <button className="button secondary" onClick={() => setSelection([])}>收起地点卡</button>
         </div>
         {first.preview && <p className="source-note">{first.preview.kind === 'city'
-          ? '列表内地点只确认在青岛。选一个地点查看照片、攻略或搜索位置。'
+          ? '点地点名查看照片和攻略。'
           : first.preview.kind === 'area' ? '片区参考点，列表内地点的具体位置待核对。' : '候选位置，核对后可导航。'}</p>}
         <ul className="place-list">{selected.flatMap((point) => (point.preview?.placeIds ?? [point.id]).map((id) => {
           const place = catalog.placeById.get(id)
@@ -144,6 +144,10 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
         }))}</ul>
       </section>}
       </div>
+      {places.length > 0 && <div className="categories" aria-label="地图地点快捷入口">
+        {places.map((place) => <Link className="button secondary" key={place.id}
+          to={placePath(place.id)} state={{ fromPage: true }}>{place.name}</Link>)}
+      </div>}
       {pins.length === 0 && <p className="source-note">
         当前筛选下没有已核对的地图标记，可以先从下面的列表查看详情。
       </p>}
@@ -158,7 +162,7 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
     </section>}
     {unlocated.length > 0 && <section className="article-block" aria-label="待定位地点">
       <h2>待定位地点</h2>
-      <p className="source-note">打开地点详情可以查看攻略和搜索高德候选。</p>
+      <p className="source-note">点地点名查看攻略与照片。</p>
       <ul className="place-list">{unlocated.map((place) => <li key={place.id}>
         <ArticleLink to={'/place/' + encodeURIComponent(place.id)} title={place.name} subtitle={categoryLabel[place.category]} />
       </li>)}</ul>

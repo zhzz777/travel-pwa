@@ -301,7 +301,7 @@ svg { flex-shrink: 0; }
   display: block;
   min-width: var(--tap);
   min-height: var(--tap);
-  max-width: 148px;
+  max-width: 188px;
   overflow: hidden;
   padding-inline: 9px;
   border: 2px solid white;
@@ -314,6 +314,7 @@ svg { flex-shrink: 0; }
   white-space: nowrap;
   box-shadow: 0 2px 8px #153a4e55;
 }
+.categories > a { flex-shrink: 0; white-space: nowrap; }
 .travel-marker-group { background: #154255; }
 .travel-marker-candidate { border-color: #a6430a; border-style: dashed; background: #fff5e6; color: #76320c; }
 .travel-marker-area { border-color: #006654; border-radius: 11px; background: #dcf7ed; color: #094d40; }

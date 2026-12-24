@@ -13,7 +13,7 @@ export async function storePack(
   progress: (value: ImportProgress) => void,
 ): Promise<ActiveBatch> {
   const batchId = Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(16).padStart(8, '0')).join('')
-  const { guides, sections, photos, places, routes, meta } = database
+  const { guides, sections, photos, places, routes, meta, locationOverrides } = database
   const active: ActiveBatch = {
     cityId: CITY_ID, batchId, importedAt: new Date().toISOString(),
     counts: {
@@ -24,7 +24,7 @@ export async function storePack(
   }
 
   // 写入、切换和清理都在同一事务。任何错误会自动回滚，且不会出现遗留的临时批次。
-  await database.transaction('rw', [guides, sections, photos, places, routes, meta], async () => {
+  await database.transaction('rw', [guides, sections, photos, places, routes, meta, locationOverrides], async () => {
     const previous = await meta.get(CITY_ID)
     await guides.bulkAdd(pack.guides.map((item) => ({ ...item, batchId })))
     await sections.bulkAdd(pack.sections.map((item, order) => ({ ...item, order, batchId })))
@@ -40,6 +40,12 @@ export async function storePack(
       for (const table of [guides, sections, photos, places, routes]) {
         await table.where('batchId').equals(previous.batchId).delete()
       }
+    }
+    // 一次导入攻略及位置，保留本机已确认的同名地点和个人资料。
+    if (pack.locationOverrides?.length) {
+      const local = await locationOverrides.where('cityId').equals(CITY_ID).toArray()
+      const existing = new Map(local.map((row) => [row.placeId, row.originalName]))
+      await locationOverrides.bulkPut(pack.locationOverrides.filter((row) => existing.get(row.placeId) !== row.originalName))
     }
     await meta.put(active)
   })

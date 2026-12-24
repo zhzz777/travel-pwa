@@ -10,12 +10,23 @@ const text = z.string().trim().min(1)
 const guide = z.object({ id, title: text, body: z.string(), photoIds: z.array(id) })
 const section = z.object({ title: text, body: z.string() })
 const photo = z.object({ id, caption: z.string(), mime: z.enum(['image/webp', 'image/png']), base64: id })
+// 导入包和个人备份共用位置校验，分店地址和坐标必须成对提供。
+const reference = { cityId: z.literal('qingdao'), placeId: id.max(256) }
+const branchLabel = z.string().trim().min(1).max(80)
+export const locationOverridesSchema = z.array(z.strictObject({
+    ...reference, originalName: z.string().trim().min(1), poiName: z.string().trim().min(1),
+    address: z.string().trim().min(1), coord: qingdaoCoord, checkedAt: z.iso.date(),
+    branchLabel: branchLabel.optional(),
+    branches: z.array(z.strictObject({ label: branchLabel, address: z.string().trim().min(1), coord: qingdaoCoord })).optional(),
+  }))
 const placeFields = {
   id, name: text, category: z.enum(['food', 'cafe', 'sight', 'photo', 'stay', 'shop', 'transit', 'play']),
   summary: z.string(), guideIds: z.array(id), photoIds: z.array(id),
 }
 const place = z.discriminatedUnion('status', [
   z.object({ ...placeFields, status: z.literal('pending'), coord: z.null(),
+    mapLookup: z.object({ query: text.max(80), name: text.max(80), address: text.max(80) }).optional(),
+    mapHint: z.object({ coord: qingdaoCoord, address: text }).optional(),
     address: z.string().nullable(), checkedAt: z.iso.date().nullable() }),
   z.object({ ...placeFields, status: z.literal('verified'), coord: qingdaoCoord,
     address: text, checkedAt: z.iso.date() }),
@@ -23,6 +34,7 @@ const place = z.discriminatedUnion('status', [
 const route = z.object({ id, title: text, placeIds: z.array(id), guideIds: z.array(id) })
 const packSchema = z.object({
   schemaVersion: z.literal(1), cityId: z.literal('qingdao'),
+  locationOverrides: locationOverridesSchema.optional(),
   guides: z.array(guide), sections: z.array(section), photos: z.array(photo),
   places: z.array(place), routes: z.array(route),
 })
@@ -65,6 +77,16 @@ export function parsePack(source: string): Pack {
   const pack = result.data
   const guides = collectIds(pack.guides, '攻略')
   const places = collectIds(pack.places, '地点')
+  const byId = new Map(pack.places.map((item) => [item.id, item.name]))
+  const located = new Set<string>()
+  for (const row of pack.locationOverrides ?? []) {
+    const labels = [row.branchLabel, ...row.branches?.map((branch) => branch.label) ?? []]
+    if (located.has(row.placeId) || byId.get(row.placeId) !== row.originalName ||
+      (labels.length > 1 && !row.branchLabel) || new Set(labels).size !== labels.length) {
+      throw new ImportError('攻略包的位置与地点名称或分店记录不一致。')
+    }
+    located.add(row.placeId)
+  }
   const photos = collectIds(pack.photos, '照片')
   collectIds(pack.routes, '路线')
   const check = (references: string[], keys: Set<string>, label: string) => {

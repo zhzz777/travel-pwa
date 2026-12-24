@@ -29,7 +29,7 @@ function makeMarker(sdk: AmapSdk, group: MapPin[], onSelect: () => void) {
   if (kind) icon.classList.add(`travel-marker-${kind}`)
   const count = kind === 'area' || kind === 'city' ? (first.preview?.placeIds.length ?? 0) : group.length
   icon.textContent = kind === 'city' ? `待定位 ${count}` : kind === 'area' ? `${first.name} · ${count}`
-    : group.length > 1 ? `${count} 处地点` : first.name
+    : group.length > 1 ? `${count} 处地点` : kind === 'candidate' && first.preview?.address?.includes('参考') ? first.name + ' · 参考' : first.name
   const label = kind === 'city' ? `${first.name} · ${count} 个地点`
     : kind === 'area' ? `片区：${first.name} · ${count} 个待核对地点`
     : group.length > 1 ? `查看 ${count} 个相邻${kind === 'candidate' ? '候选位置' : '地点'}`

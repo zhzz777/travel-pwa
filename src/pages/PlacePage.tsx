@@ -88,8 +88,8 @@ function ActionPanel({ place, user }: { place: Place; user?: UserPlaces }) {
   </section>
 }
 
-export function PlacePage({ catalog, user, onPreview }: {
-  catalog: Catalog; user?: UserPlaces; onPreview: (place: Place, candidate: LocationCandidate) => void
+export function PlacePage({ catalog, user, previews, onPreview }: {
+  catalog: Catalog; user?: UserPlaces; previews: ReadonlyMap<string, LocationCandidate>; onPreview: (place: Place, candidate: LocationCandidate) => void
 }) {
   const { id } = useParams()
   const [params, setParams] = useSearchParams()
@@ -113,12 +113,12 @@ export function PlacePage({ catalog, user, onPreview }: {
   return <section className="article-page">
     <BackButton to="/map" />
     <h1>{displayedPlace.name}</h1>
-    <p className="place-meta">{categoryLabel[place.category]} · {displayedPlace.status === 'pending' ? '位置待核对' : displayedPlace.address}</p>
+    <p className="place-meta">{categoryLabel[place.category]} · {displayedPlace.status === 'pending' ? (previews.get(place.id)?.address ?? displayedPlace.mapHint?.address ?? '位置待核对') : displayedPlace.address}</p>
     {branches.length > 1 && <div className="categories" role="group" aria-label="选择分店">
       {branches.map(({ label }) => <button key={label} type="button" aria-pressed={label === branch?.label}
         onClick={() => setParams({ branch: label }, { replace: true, state })}>{label}</button>)}
     </div>}
-    {place.status === 'pending' && place.address && <p className="place-meta">地址线索：{place.address}</p>}
+    {place.status === 'pending' && place.address && !previews.has(place.id) && <p className="place-meta">地址线索：{place.address}</p>}
     {guides.length > 0 && <section className="article-block place-guide-links"><h2>相关攻略</h2>
       <ul className="place-list">{guides.map((guide) =>
         <li key={guide.id}><ArticleLink to={'/guide/' + encodeURIComponent(guide.id)} title={guide.title} /></li>,
@@ -133,6 +133,8 @@ export function PlacePage({ catalog, user, onPreview }: {
       <p className="source-note">以上为原笔记或同组攻略中的记录，消费和营业情况以实际为准。</p>
     </section>}
     <ActionPanel key={JSON.stringify([place.id, branch?.label])} place={displayedPlace} user={user} />
-    <LocationReview key={place.id + place.name} place={place} override={override} onPreview={onPreview} />
+    <details className="data-details"><summary>管理地点位置</summary>
+      <LocationReview key={place.id + place.name} place={place} override={override} onPreview={onPreview} />
+    </details>
   </section>
 }

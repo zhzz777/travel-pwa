@@ -3,13 +3,12 @@ import { CITY_ID, db } from './db'
 import type { PlaceReference, PlanEntry } from './db'
 import { byPlanOrder, NOTE_LIMIT, personalTables, readPersonalRows } from './personal'
 import type { PersonalRows } from './personal'
-import { qingdaoCoord } from './schema'
+import { locationOverridesSchema } from './schema'
 
 // 可修改参数：备份仅含个人记录，限制文件大小以避免误导入完整攻略包。
 const MAX_BACKUP_BYTES = 2 * 1024 * 1024
 const identifier = z.string().min(1).max(256)
 const reference = { cityId: z.literal(CITY_ID), placeId: identifier }
-const branchLabel = z.string().trim().min(1).max(80)
 const backupSchema = z.strictObject({
   version: z.literal(1),
   city: z.literal(CITY_ID),
@@ -19,12 +18,7 @@ const backupSchema = z.strictObject({
   plans: z.array(z.strictObject({
     ...reference, id: identifier, date: z.iso.date(), order: z.number().int().nonnegative(),
   })),
-  locationOverrides: z.array(z.strictObject({
-    ...reference, originalName: z.string().trim().min(1), poiName: z.string().trim().min(1),
-    address: z.string().trim().min(1), coord: qingdaoCoord, checkedAt: z.iso.date(),
-    branchLabel: branchLabel.optional(),
-    branches: z.array(z.strictObject({ label: branchLabel, address: z.string().trim().min(1), coord: qingdaoCoord })).optional(),
-  })),
+  locationOverrides: locationOverridesSchema,
 })
 
 export type UserBackup = z.infer<typeof backupSchema>
