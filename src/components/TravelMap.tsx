@@ -10,7 +10,7 @@ import { locateOnce } from '../map/geolocation'
 import type { AmapMap, AmapSdk, Coord } from '../map/sdkTypes'
 
 // 可修改参数：默认展示青岛沿海城区，单点聚焦到街区。
-const CITY_ZOOM = 12
+const CITY_ZOOM = 13
 const POINT_ZOOM = 16
 type Runtime = { map: AmapMap; sdk: AmapSdk; markers: Map<string, ReturnType<typeof makeMarker>> }
 
@@ -129,11 +129,11 @@ export function TravelMap({ scopeKey, overview, points, onSelect, onLocation, po
         const visible = points.map(pin => {
           const pos = map.lngLatToContainer(pin.coord)
           const x = pos.getX(), y = pos.getY()
-          return { pin, x, y, edge: Number(x < 50 || x > width - 50 || y < 115 || y > height - 28) }
+          return { pin, x, y, edge: Number(x < 76 || x > width - 76 || y < 128 || y > height - 28) }
         }).filter(({x,y}) => x >= -80 && x <= width + 80 && y >= -40 && y <= height + 40)
         visible.sort((a,b) => a.edge - b.edge)
         for (const {pin, x, y} of visible) {
-          const near = groups.find(g => Math.abs(x - g.x) < 156 && Math.abs(y - g.y) < 42)
+          const near = groups.find(g => Math.abs(x - g.x) < 156 && Math.abs(y - g.y) < 46)
           if (near) near.pins.push(pin)
           else groups.push({ x, y, pins: [pin] })
         }
@@ -170,7 +170,7 @@ export function TravelMap({ scopeKey, overview, points, onSelect, onLocation, po
       scope.current = signature
       const saved = session.current.viewport
       if (saved?.signature === signature) map.setZoomAndCenter(saved.zoom, saved.center, true)
-      else if (overview && points.length > 1) map.setZoomAndCenter(CITY_ZOOM, [120.365, 36.075], true)
+      else if (overview && points.length > 1) map.setZoomAndCenter(CITY_ZOOM, [120.35, 36.073], true)
       else fit(map, points, box)
     }
     redraw()
