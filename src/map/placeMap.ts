@@ -3,23 +3,31 @@ import type { Coord } from './sdkTypes'
 import type { Catalog } from '../data/catalog'
 import { matchesSearch } from '../data/catalog'
 import type { Place } from '../data/schema'
+import type { LocationOverride } from '../data/db'
+import { branchTitle, verifiedBranches } from '../data/locationOverrides'
 
-export type MapPoint = { id: string; name: string; coord: Coord }
+export type MapPoint = { id: string; name: string; coord: Coord; branchLabel?: string; address?: string }
 export type MapSession = { viewport?: { signature: string; center: Coord; zoom: number } }
 
-export function selectPlaces(places: Place[], criteria: { query: string; category: string; review: string }) {
+export function selectPlaces(places: Place[], criteria: { query: string; category: string; review: string },
+  overrides?: ReadonlyMap<string, LocationOverride>) {
   const { query, category, review } = criteria
   return places.filter((place) =>
     (!['verified', 'pending'].includes(review) || place.status === review) &&
     (!category || place.category === category) &&
-    matchesSearch(query, place.name, place.summary, place.address ?? ''),
+    matchesSearch(query, place.name, place.summary, place.address ?? '',
+      ...verifiedBranches(place, overrides?.get(place.id)).flatMap(({ label, address }) => [label, address])),
   )
 }
 
-export function getMapPoints(places: Place[]): MapPoint[] {
-  return places.flatMap((place) => canNavigate(place) && place.coord
-    ? [{ id: place.id, name: place.name, coord: place.coord }]
-    : [])
+export function getMapPoints(places: Place[], overrides?: ReadonlyMap<string, LocationOverride>): MapPoint[] {
+  return places.flatMap((place) => {
+    if (!canNavigate(place) || !place.coord) return []
+    const branches = verifiedBranches(place, overrides?.get(place.id))
+    return branches.length ? branches.map(({ label, coord, address }) => ({
+      id: place.id, name: branchTitle(place.name, label), coord, address, branchLabel: label,
+    })) : [{ id: place.id, name: place.name, coord: place.coord }]
+  })
 }
 
 export function mapCandidates(catalog: Catalog, guideId: string | null, routeId: string | null) {

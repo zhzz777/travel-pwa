@@ -196,7 +196,7 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
       <button type="button" className="button secondary" disabled={locating || !online} onClick={locate}>
         {locating ? '定位中…' : '定位我'}
       </button>
-      <span>{points.filter((point) => !point.preview).length} 个已核对地点</span>
+      <span>{new Set(points.filter((point) => !point.preview).map(({ id }) => id)).size} 个已核对地点</span>
       {points.some((point) => point.preview) && <span>
         {points.filter((point) => point.preview?.kind === 'candidate').length} 个候选位置 · {points.filter((point) => point.preview?.kind === 'area').length} 个片区
         {points.map((point) => point.preview?.kind === 'city' && ` · ${point.preview.placeIds.length} 个待定位地点`)}

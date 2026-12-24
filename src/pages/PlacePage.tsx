@@ -1,7 +1,7 @@
 import { localDay } from '../data/personal'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { ArticleLink, BackButton } from '../components/CatalogControls'
 import { EmptyState } from '../components/EmptyState'
 import { PhotoGallery } from '../components/PhotoGallery'
@@ -10,6 +10,7 @@ import { addPlaceToPlan, categoryLabel, toggleSaved } from '../data/catalog'
 import type { Catalog, UserPlaces } from '../data/catalog'
 import type { Place } from '../data/schema'
 import type { LocationCandidate } from '../data/locationOverrides'
+import { branchTitle, verifiedBranches } from '../data/locationOverrides'
 import { navigationLinks } from '../map/navigation'
 
 function ActionPanel({ place, user }: { place: Place; user?: UserPlaces }) {
@@ -91,22 +92,36 @@ export function PlacePage({ catalog, user, onPreview }: {
   catalog: Catalog; user?: UserPlaces; onPreview: (place: Place, candidate: LocationCandidate) => void
 }) {
   const { id } = useParams()
+  const [params, setParams] = useSearchParams()
+  const { state } = useLocation()
   const place = id ? catalog.placeById.get(id) : undefined
   if (!place) return <section><BackButton to="/map" />
     <EmptyState icon="pin" title="找不到这个地点" text="攻略包可能已更新，请返回地点列表。" action={null} />
   </section>
+  const override = catalog.overrideById.get(place.id)
+  const branches = verifiedBranches(place, override)
+  const branch = branches.find(({ label }) => label === params.get('branch')) ?? branches[0]
+  const displayedPlace = branch && place.status === 'verified' ? {
+    ...place, name: branchTitle(place.name, branch.label), address: branch.address, coord: branch.coord,
+  } : place
   return <section className="article-page">
     <BackButton to="/map" />
-    <h1>{place.name}</h1>
-    <p className="place-meta">{categoryLabel[place.category]} · {place.status === 'pending' ? '位置待核对' : place.address}</p>
+    <h1>{displayedPlace.name}</h1>
+    <p className="place-meta">{categoryLabel[place.category]} · {displayedPlace.status === 'pending' ? '位置待核对' : displayedPlace.address}</p>
+    {branches.length > 1 && <div className="categories" role="group" aria-label="选择分店">
+      {branches.map(({ label }) => <button key={label} type="button" aria-pressed={label === branch?.label}
+        onClick={() => setParams({ branch: label }, { replace: true, state })}>{label}</button>)}
+    </div>}
     {place.status === 'pending' && place.address && <p className="place-meta">地址线索：{place.address}</p>}
+    {branch && (place.photoIds.length > 0 || place.guideIds.length > 0) &&
+      <p className="source-note">照片和攻略来自同一品牌的原笔记，所记门店可能与当前分店不同。</p>}
     <PhotoGallery key={catalog.batchId + place.id} batchId={catalog.batchId} photoIds={place.photoIds} />
     {place.summary && <section className="article-block"><h2>建议</h2>
       <p>{place.summary}</p>
       <p className="source-note">以上为原笔记或同组攻略中的记录，消费和营业情况以实际为准。</p>
     </section>}
-    <ActionPanel key={place.id} place={place} user={user} />
-    <LocationReview key={place.id + place.name} place={place} override={catalog.overrideById.get(place.id)} onPreview={onPreview} />
+    <ActionPanel key={JSON.stringify([place.id, branch?.label])} place={displayedPlace} user={user} />
+    <LocationReview key={place.id + place.name} place={place} override={override} onPreview={onPreview} />
     {place.guideIds.length > 0 && <section className="article-block"><h2>相关攻略</h2>
       <ul className="place-list">{place.guideIds.map((id) => {
         const guide = catalog.guideById.get(id)

@@ -1,9 +1,21 @@
 import { CITY_ID, db } from './db'
-import type { LocationOverride } from './db'
+import type { LocatedBranch, LocationOverride } from './db'
 import { qingdaoCoord } from './schema'
 import type { Place } from './schema'
 
 export type LocationCandidate = Pick<LocationOverride, 'poiName' | 'address' | 'coord'>
+
+export function verifiedBranches(place: Place, override?: LocationOverride): LocatedBranch[] {
+  if (place.status !== 'verified' || override?.originalName !== place.name || !override.branchLabel) return []
+  return [{ label: override.branchLabel, address: override.address, coord: override.coord }, ...override.branches ?? []]
+}
+
+export function branchTitle(name: string, label: string) {
+  const suffix = /[（(]([^（()）]+)[)）]$/.exec(name)
+  if (suffix?.[1] === label || name.endsWith(label)) return name
+  const brand = suffix ? name.slice(0, suffix.index).trimEnd() : name
+  return `${brand}（${label}）`
+}
 
 export function mergeLocation(place: Place, override?: LocationOverride): Place {
   if (!override || override.placeId !== place.id) return place
@@ -28,9 +40,20 @@ export async function confirmLocation(place: Pick<Place, 'id' | 'name'>, candida
     const date = new Date()
     const checkedAt = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
       .map((value) => String(value).padStart(2, '0')).join('-')
+    const previous = await locationOverrides.get([CITY_ID, place.id])
+    const exactBranch = previous?.originalName === place.name && previous.branchLabel
+      ? [{ label: previous.branchLabel, coord: previous.coord }, ...previous.branches ?? []]
+        .find((branch) => branch.coord[0] === coord.data[0] && branch.coord[1] === coord.data[1])
+      : undefined
+    // 重新确认已标注的同一门店时保留其他门店。新地址仍按一次独立核对处理。
     await locationOverrides.put({
       cityId: CITY_ID, placeId: place.id, originalName: place.name, poiName, address,
       coord: coord.data, checkedAt,
+      ...(exactBranch && previous?.branchLabel && {
+        branchLabel: exactBranch.label,
+        branches: [{ label: previous.branchLabel, coord: previous.coord, address: previous.address }, ...previous.branches ?? []]
+          .filter((branch) => branch.label !== exactBranch.label),
+      }),
     })
   })
 }

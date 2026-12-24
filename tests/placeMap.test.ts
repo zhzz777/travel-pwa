@@ -3,6 +3,7 @@ import { getMapPoints, groupPoints, selectPlaces, straightDistance } from '../sr
 import { navigationLinks } from '../src/map/navigation'
 import { pendingMap, pinKey } from '../src/map/pendingMap'
 import type { LocationCandidate } from '../src/data/locationOverrides'
+import type { LocationOverride } from '../src/data/db'
 import type { Place } from '../src/data/schema'
 
 const verified: Place = {
@@ -28,6 +29,23 @@ it('密集标记聚合时保留每个地点的 ID', () => {
   ])
   expect(groupPoints(points, ([lng, lat]) => ({ x: lng * 1000, y: lat * 1000 }))
     .map((group) => group.map((point) => point.id))).toEqual([['confirmed', 'near'], ['far']])
+})
+
+it('同一攻略可按分店名称搜索，地图标记各自保留分店与地址', () => {
+  const place = { ...verified, name: '测试店（旧描述）' }
+  const override: LocationOverride = {
+    cityId: 'qingdao', placeId: place.id, originalName: place.name, poiName: '测试店',
+    address: place.address, coord: place.coord, checkedAt: place.checkedAt, branchLabel: '西门店',
+    branches: [{ label: '东门店', address: '东路 2 号', coord: [120.55, 36.16] }],
+  }
+  const overrides = new Map([[place.id, override]])
+  expect(selectPlaces([place], { query: '东门店', category: '', review: '' }, overrides)).toEqual([place])
+  const points = getMapPoints([place], overrides)
+  expect(points.map(({ name, address }) => [name, address])).toEqual([
+    ['测试店（西门店）', place.address], ['测试店（东门店）', '东路 2 号'],
+  ])
+  expect(new Set(points.map(pinKey)).size).toBe(2)
+  expect(getMapPoints([{ ...place, name: '另一家店' }], overrides)).toHaveLength(1)
 })
 
 it('导航链接只编码一次并区分打开 App 和网页', () => {

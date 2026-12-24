@@ -123,4 +123,17 @@ describe('T08 个人资料与备份', () => {
     expect(await local.notes.count()).toBe(0)
     expect(await local.plans.count()).toBe(0)
   })
+
+  it('恢复多分店的核对结果并拒绝重复分店标识', async () => {
+    const source = database()
+    await fixture(source)
+    const backup = await createUserBackup(source)
+    const branch = { label: '海边店', address: '海边路 1 号', coord: [120.3, 36.07] }
+    const entry = { ...backup.locationOverrides[0], branchLabel: '市区店', branches: [branch] }
+    const parsed = parseUserBackup({ ...backup, locationOverrides: [entry] })
+    const local = database()
+    await restoreUserBackup(await previewUserBackup(parsed, local), 'backup', local)
+    expect((await createUserBackup(local)).locationOverrides).toEqual([entry])
+    expect(() => parseUserBackup({ ...backup, locationOverrides: [{ ...entry, branchLabel: branch.label }] })).toThrow('重复')
+  })
 })

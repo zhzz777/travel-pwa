@@ -30,7 +30,7 @@ const areas: { name: string; clue: RegExp; coord: Coord }[] = [
 ]
 
 export function pinKey(point: MapPin) {
-  return JSON.stringify([point.preview?.kind ?? 'verified', point.id])
+  return JSON.stringify([point.preview?.kind ?? 'verified', point.id, point.branchLabel ?? ''])
 }
 
 export function pendingMap(places: Place[], candidates: CandidatePreviews) {

@@ -9,6 +9,7 @@ import { qingdaoCoord } from './schema'
 const MAX_BACKUP_BYTES = 2 * 1024 * 1024
 const identifier = z.string().min(1).max(256)
 const reference = { cityId: z.literal(CITY_ID), placeId: identifier }
+const branchLabel = z.string().trim().min(1).max(80)
 const backupSchema = z.strictObject({
   version: z.literal(1),
   city: z.literal(CITY_ID),
@@ -21,6 +22,8 @@ const backupSchema = z.strictObject({
   locationOverrides: z.array(z.strictObject({
     ...reference, originalName: z.string().trim().min(1), poiName: z.string().trim().min(1),
     address: z.string().trim().min(1), coord: qingdaoCoord, checkedAt: z.iso.date(),
+    branchLabel: branchLabel.optional(),
+    branches: z.array(z.strictObject({ label: branchLabel, address: z.string().trim().min(1), coord: qingdaoCoord })).optional(),
   })),
 })
 
@@ -42,6 +45,11 @@ export function parseUserBackup(value: unknown): UserBackup {
   }
   ensureUnique(backup.plans.map((row) => row.id))
   ensureUnique(backup.plans.map((row) => JSON.stringify([row.date, row.placeId])))
+  for (const row of backup.locationOverrides) {
+    if (!row.branches?.length) continue
+    if (!row.branchLabel) throw new Error('有多个门店时需要标明主门店。')
+    ensureUnique([row.branchLabel, ...row.branches.map((branch) => branch.label)])
+  }
   return backup
 }
 

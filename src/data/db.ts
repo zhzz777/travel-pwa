@@ -17,12 +17,15 @@ export type PlanEntry = PlaceReference & { id: string; date: string; order: numb
 export type SavedPlace = PlaceReference & { status: 'saved' | 'visited' }
 export type PlaceNote = PlaceReference & { text: string }
 
+export type LocatedBranch = { label: string; address: string; coord: [number, number] }
 export type LocationOverride = PlaceReference & {
   originalName: string
   poiName: string
   address: string
   coord: [number, number]
   checkedAt: string
+  branchLabel?: string
+  branches?: LocatedBranch[]
 }
 
 export class TravelDatabase extends Dexie {

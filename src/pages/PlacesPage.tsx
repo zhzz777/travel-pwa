@@ -46,8 +46,8 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
         return place ? [place] : []
       }),
     } : mapCandidates(catalog, guideId, routeId)
-    const places = selectPlaces(scope.places, { query, category, review })
-    return { scope, places, points: getMapPoints(places), confirmed: getMapPoints(scope.places).length }
+    const places = selectPlaces(scope.places, { query, category, review }, catalog.overrideById)
+    return { scope, places, points: getMapPoints(places, catalog.overrideById), confirmed: getMapPoints(scope.places).length }
   }, [catalog, guideId, routeId, day, planned, query, category, review])
   const preview = useMemo(() => online && view === 'map' && showPending ? pendingMap(places, candidatePreviews)
     : undefined, [online, view, showPending, places, candidatePreviews])
@@ -125,10 +125,12 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
           : first.preview.kind === 'area' ? '片区参考点，列表内地点的具体位置待核对。' : '候选位置，核对后可导航。'}</p>}
         <ul className="place-list">{selected.flatMap((point) => (point.preview?.placeIds ?? [point.id]).map((id) => {
           const place = catalog.placeById.get(id)
-          return place && <li key={id}>
-            <ArticleLink to={'/place/' + encodeURIComponent(id)}
-              title={selected.length > 1 || point.preview?.kind === 'area' || point.preview?.kind === 'city' ? place.name : '查看地点详情'}
-              subtitle={[point.preview?.address ?? place.address, position && !point.preview ? '直线距离约 ' + straightDistance(position, point.coord) : '']
+          const branch = point.branchLabel ? '?' + new URLSearchParams({ branch: point.branchLabel }) : ''
+          const showName = selected.length > 1 || point.preview?.kind === 'area' || point.preview?.kind === 'city'
+          return place && <li key={JSON.stringify([id, point.branchLabel])}>
+            <ArticleLink to={'/place/' + encodeURIComponent(id) + branch}
+              title={showName ? (point.branchLabel ? point.name : place.name) : '查看地点详情'}
+              subtitle={[point.preview?.address ?? point.address ?? place.address, position && !point.preview ? '直线距离约 ' + straightDistance(position, point.coord) : '']
                 .filter(Boolean).join(' · ')} />
           </li>
         }))}</ul>
