@@ -9,6 +9,7 @@ import { LocationReview } from '../components/LocationReview'
 import { addPlaceToPlan, categoryLabel, toggleSaved } from '../data/catalog'
 import type { Catalog, UserPlaces } from '../data/catalog'
 import type { Place } from '../data/schema'
+import type { LocationCandidate } from '../data/locationOverrides'
 import { navigationLinks } from '../map/navigation'
 
 function ActionPanel({ place, user }: { place: Place; user?: UserPlaces }) {
@@ -86,7 +87,9 @@ function ActionPanel({ place, user }: { place: Place; user?: UserPlaces }) {
   </section>
 }
 
-export function PlacePage({ catalog, user }: { catalog: Catalog; user?: UserPlaces }) {
+export function PlacePage({ catalog, user, onPreview }: {
+  catalog: Catalog; user?: UserPlaces; onPreview: (place: Place, candidate: LocationCandidate) => void
+}) {
   const { id } = useParams()
   const place = id ? catalog.placeById.get(id) : undefined
   if (!place) return <section><BackButton to="/map" />
@@ -103,7 +106,7 @@ export function PlacePage({ catalog, user }: { catalog: Catalog; user?: UserPlac
       <p className="source-note">以上为原笔记或同组攻略中的记录，消费和营业情况以实际为准。</p>
     </section>}
     <ActionPanel key={place.id} place={place} user={user} />
-    <LocationReview key={place.id + place.name} place={place} override={catalog.overrideById.get(place.id)} />
+    <LocationReview key={place.id + place.name} place={place} override={catalog.overrideById.get(place.id)} onPreview={onPreview} />
     {place.guideIds.length > 0 && <section className="article-block"><h2>相关攻略</h2>
       <ul className="place-list">{place.guideIds.map((id) => {
         const guide = catalog.guideById.get(id)

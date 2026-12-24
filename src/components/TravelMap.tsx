@@ -3,7 +3,9 @@ import type { RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { loadAmapSdk, mapConfig } from '../map/loader'
 import { groupPoints } from '../map/placeMap'
-import type { MapPoint, MapSession } from '../map/placeMap'
+import type { MapSession } from '../map/placeMap'
+import { pinKey } from '../map/pendingMap'
+import type { MapPin } from '../map/pendingMap'
 import { locateOnce } from '../map/geolocation'
 import type { AmapMap, AmapSdk, Coord } from '../map/sdkTypes'
 
@@ -16,13 +18,19 @@ const MAX_GROUP_ZOOM = 18
 
 type Runtime = { map: AmapMap; sdk: AmapSdk }
 
-function makeMarker(sdk: AmapSdk, group: MapPoint[], onSelect: () => void) {
+function makeMarker(sdk: AmapSdk, group: MapPin[], onSelect: () => void) {
   const first = group[0]
+  const kind = first.preview?.kind
   const icon = document.createElement('button')
   icon.type = 'button'
   icon.className = group.length > 1 ? 'travel-marker travel-marker-group' : 'travel-marker'
-  icon.textContent = group.length > 1 ? String(group.length) : '●'
-  icon.setAttribute('aria-label', group.length > 1 ? '查看 ' + group.length + ' 个相邻地点' : '地图标记：' + first.name)
+  if (kind) icon.classList.add(`travel-marker-${kind}`)
+  const count = first.preview?.kind === 'area' ? first.preview.placeIds.length : group.length
+  icon.textContent = kind === 'area' || group.length > 1 ? String(count) : kind === 'candidate' ? '○' : '●'
+  const label = kind === 'area' ? `片区：${first.name} · ${count} 个待核对地点`
+    : group.length > 1 ? `查看 ${count} 个相邻${kind === 'candidate' ? '候选位置' : '地点'}`
+    : (kind === 'candidate' ? '候选位置：' : '地图标记：') + first.name
+  icon.setAttribute('aria-label', label)
   icon.addEventListener('click', onSelect)
   return {
     marker: new sdk.Marker({ position: first.coord, title: first.name, content: icon, anchor: 'center' }),
@@ -31,7 +39,7 @@ function makeMarker(sdk: AmapSdk, group: MapPoint[], onSelect: () => void) {
 }
 
 export function TravelMap({ points, onSelect, onLocation, position, session, wasOpened, onOpen }: {
-  points: MapPoint[]
+  points: MapPin[]
   onSelect: (ids: string[]) => void
   onLocation: (position: Coord | null) => void
   position: Coord | null
@@ -75,7 +83,7 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
     if (!runtime || runtime !== activeRuntime.current) return
     const { sdk, map } = runtime
     let markers: ReturnType<typeof makeMarker>[] = []
-    const signature = JSON.stringify(points.map(({ id, coord }) => [id, coord]))
+    const signature = JSON.stringify(points.map((point) => [pinKey(point), point.coord]))
     const clear = () => {
       if (markers.length) map.remove(markers.map(({ marker }) => marker))
       markers.forEach(({ removeHandler }) => removeHandler())
@@ -87,12 +95,18 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
     }
     const redraw = () => {
       clear()
-      const groups = groupPoints(points, (coord) => {
+      const project = (coord: Coord) => {
         const pos = map.lngLatToContainer(coord)
         return { x: pos.getX(), y: pos.getY() }
-      })
+      }
+      // 分开聚合已核对与候选点，片区保留独立入口。
+      const groups = [
+        ...groupPoints(points.filter((point) => !point.preview), project),
+        ...groupPoints(points.filter((point) => point.preview?.kind === 'candidate'), project),
+        ...points.filter((point) => point.preview?.kind === 'area').map((point) => [point]),
+      ]
       markers = groups.map((group) => makeMarker(sdk, group, () => {
-        onSelect(group.map(({ id }) => id))
+        onSelect(group.map(pinKey))
         if (group.length > 1 && map.getZoom() < MAX_GROUP_ZOOM) {
           const center = group[0].coord
           map.setZoomAndCenter(Math.min(MAX_GROUP_ZOOM, map.getZoom() + 2), center, true)
@@ -181,7 +195,10 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
       <button type="button" className="button secondary" disabled={locating || !online} onClick={locate}>
         {locating ? '定位中…' : '定位我'}
       </button>
-      <span>{points.length} 个已核对地点</span>
+      <span>{points.filter((point) => !point.preview).length} 个已核对地点</span>
+      {points.some((point) => point.preview) && <span>
+        {points.filter((point) => point.preview?.kind === 'candidate').length} 个候选位置 · {points.filter((point) => point.preview?.kind === 'area').length} 个片区
+      </span>}
     </div>}
     {locationMessage && <p role="status" className="source-note">{locationMessage}</p>}
   </section>

@@ -6,7 +6,9 @@ import type { LocationCandidate } from '../data/locationOverrides'
 import type { Place } from '../data/schema'
 import { candidateMarker, hasPoiSearch, searchQingdaoPlaces } from '../map/poiSearch'
 
-export function LocationReview({ place, override }: { place: Place; override?: LocationOverride }) {
+export function LocationReview({ place, override, onPreview }: {
+  place: Place; override?: LocationOverride; onPreview: (place: Place, candidate: LocationCandidate) => void
+}) {
   const [query, setQuery] = useState(place.name)
   const [results, setResults] = useState<LocationCandidate[]>([])
   const [selected, setSelected] = useState<number | null>(null)
@@ -60,7 +62,7 @@ export function LocationReview({ place, override }: { place: Place; override?: L
       <button className="button secondary" disabled={busy || !query.trim()}>搜索候选</button>
     </form> : <p>高德地点搜索尚未接入。待核对地点可先阅读、收藏或加入行程。</p>}
     {results.length > 0 && <fieldset className="location-candidates" disabled={busy}>
-      <legend>选择要确认的地点</legend>
+      <legend>选择候选位置</legend>
       {results.map((item, index) => <div key={index} className="location-candidate">
         <label>
           <input type="radio" name="candidate" checked={selected === index} onChange={() => setSelected(index)} />
@@ -69,7 +71,11 @@ export function LocationReview({ place, override }: { place: Place; override?: L
         </label>
         <a className="button secondary" href={candidateMarker(item)} target="_blank" rel="noopener noreferrer">地图预览</a>
       </div>)}
-      <button type="button" className="button primary" disabled={!candidate || busy} onClick={() => changeLocation(true)}>确认位置</button>
+      <div className="action-row">
+        {place.status === 'pending' && <button type="button" className="button secondary" disabled={!candidate || busy}
+          onClick={() => { if (candidate) onPreview(place, candidate) }}>在攻略地图显示候选</button>}
+        <button type="button" className="button primary" disabled={!candidate || busy} onClick={() => changeLocation(true)}>确认位置</button>
+      </div>
     </fieldset>}
     {override && <button className="button secondary" disabled={busy} onClick={() => changeLocation(false)}>撤销确认</button>}
     {busy && <p role="status">正在处理…</p>}

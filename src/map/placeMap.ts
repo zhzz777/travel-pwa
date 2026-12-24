@@ -36,8 +36,8 @@ export function mapCandidates(catalog: Catalog, guideId: string | null, routeId:
 
 // 可修改参数：在当前地图像素视野内合并相距较近的标记。
 const GROUP_RADIUS = 38
-export function groupPoints(points: MapPoint[], project: (coord: Coord) => { x: number; y: number }) {
-  const groups: { x: number; y: number; points: MapPoint[] }[] = []
+export function groupPoints<T extends MapPoint>(points: T[], project: (coord: Coord) => { x: number; y: number }) {
+  const groups: { x: number; y: number; points: T[] }[] = []
   for (const point of points) {
     const { x, y } = project(point.coord)
     const group = groups.find((candidate) => Math.hypot(x - candidate.x, y - candidate.y) < GROUP_RADIUS)

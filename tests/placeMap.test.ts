@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest'
 import { getMapPoints, groupPoints, selectPlaces, straightDistance } from '../src/map/placeMap'
 import { navigationLinks } from '../src/map/navigation'
+import { pendingMap, pinKey } from '../src/map/pendingMap'
+import type { LocationCandidate } from '../src/data/locationOverrides'
 import type { Place } from '../src/data/schema'
 
 const verified: Place = {
@@ -45,4 +47,25 @@ it('导航链接只编码一次并区分打开 App 和网页', () => {
 it('直线距离可显示近距离及千米', () => {
   expect(straightDistance([120.35, 36.05], [120.35, 36.05])).toBe('0 米')
   expect(straightDistance([120.35, 36.05], [120.35, 36.06])).toBe('1.1 公里')
+})
+
+it('候选预览覆盖同一地点的片区参考，片区会保留所有匹配的地点', () => {
+  const places: Place[] = [verified, { ...pending, name: '台东测试店' },
+    { ...pending, id: 'nearby', address: '台东三路 1 号' }, { ...pending, id: 'third', name: '台东测试民宿' }]
+  const candidate: LocationCandidate = { coord: [120.368, 36.075], address: '候选街 1 号', poiName: '候选店' }
+  const result = pendingMap(places, new Map([[pending.id, candidate], [verified.id, candidate]]))
+  expect(result.pins.map((point) => point.preview)).toEqual([
+    { kind: 'candidate', placeIds: [pending.id], address: candidate.address },
+    { kind: 'area', placeIds: ['nearby', 'third'] },
+  ])
+  expect(getMapPoints(places)).toHaveLength(1)
+  expect(navigationLinks(places[1])).toBeNull()
+  expect(pinKey(result.pins[0])).not.toEqual(pinKey({ ...result.pins[0], preview: undefined }))
+})
+
+it('冲突片区、仅见于攻略正文的地名和越界候选都留在待定位列表', () => {
+  const places: Place[] = [{ ...pending, name: '台东测试店', address: '李村测试街' },
+    { ...pending, id: 'summary', summary: '可从信号山出发' }]
+  const invalid: LocationCandidate = { coord: [0, 0], address: '越界候选', poiName: '候选店' }
+  expect(pendingMap(places, new Map([[pending.id, invalid]]))).toEqual({ pins: [], unlocated: places })
 })

@@ -1,4 +1,6 @@
 import type { MapSession } from './map/placeMap'
+import type { CandidatePreviews } from './map/pendingMap'
+import type { LocationCandidate } from './data/locationOverrides'
 import { liveQuery } from 'dexie'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HashRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -13,6 +15,7 @@ import { PlacePage } from './pages/PlacePage'
 
 import { getLibraryStatus } from './data/db'
 import type { LibraryStatus } from './data/db'
+import type { Place } from './data/schema'
 import { importLocalFile } from './data/importClient'
 import type { ImportProgress } from './data/importer'
 import { demoGuide, demoPlaces } from './data/demo'
@@ -23,6 +26,7 @@ import { initialMapState } from './map/viewState'
 const UserPlacesPage = lazy(() => import('./pages/UserPlacesPage').then(({ UserPlacesPage }) => ({ default: UserPlacesPage })))
 const PwaStatus = lazy(() => import('./components/PwaStatus'))
 const BackupPage = lazy(() => import('./pages/BackupPage').then(({ BackupPage }) => ({ default: BackupPage })))
+const noPreviews: CandidatePreviews = new Map()
 
 const tabs = [
   { to: '/map', label: '地图', icon: 'map' },
@@ -65,6 +69,8 @@ function AppShell() {
   const content = useRef<HTMLElement>(null)
   const mapSession = useRef<MapSession>({})
   const [mapOpened, setMapOpened] = useState(false)
+  const [showPending, setShowPending] = useState(false)
+  const [candidateSession, setCandidateSession] = useState<{ batchId: string; places: CandidatePreviews }>()
   const scrollPositions = useRef(new Map<string, number>())
   const routeKey = location.key
   const navigate = useNavigate()
@@ -76,10 +82,24 @@ function AppShell() {
   const [catalogError, setCatalogError] = useState<string>()
   const [userPlaces, setUserPlaces] = useState<UserPlaces>()
   const batchId = library?.active?.batchId
+  const candidatePreviews = candidateSession && candidateSession.batchId === batchId ? candidateSession.places : noPreviews
   // 换包时只显示新批次的目录，避免新旧信息在同个页面混用。
   const catalog = !demo && loadedCatalog?.batchId === batchId ? loadedCatalog : undefined
   const catalogStatus = <p role="status">{batchId && catalogError === batchId
     ? '暂时无法读取攻略目录，请刷新页面重试。' : '正在读取本地攻略…'}</p>
+
+  function showCandidate(place: Place, candidate: LocationCandidate) {
+    if (!batchId || place.status !== 'pending') return
+    // 地图预览仅保存在本次会话，独立于已核对地点和个人备份。
+    setCandidateSession((current) => {
+      const places = new Map(current?.batchId === batchId ? current.places : undefined)
+      places.set(place.id, candidate)
+      return { batchId, places }
+    })
+    setShowPending(true)
+    setMapOpened(true)
+    navigate({ pathname: '/map', search: '?' + new URLSearchParams({ q: place.name, review: 'pending' }) })
+  }
 
   useEffect(() => {
     if (!batchId || demo) return
@@ -151,7 +171,8 @@ function AppShell() {
         <Route path="/import" element={<ImportPage library={library} progress={progress} onImport={startImport}
           error={importError ?? (storageUnavailable ? '无法读取本地存储。请检查浏览器设置。' : null)} />} />
         <Route path="/map" element={!demo && library?.active
-          ? (catalog ? <PlacesPage library={library} catalog={catalog} user={userPlaces} session={mapSession} wasOpened={mapOpened} onOpen={() => setMapOpened(true)} /> : catalogStatus)
+          ? (catalog ? <PlacesPage library={library} catalog={catalog} user={userPlaces} session={mapSession} wasOpened={mapOpened} onOpen={() => setMapOpened(true)}
+            showPending={showPending} onShowPending={setShowPending} candidatePreviews={candidatePreviews} /> : catalogStatus)
           : <MapPage demo={demo} state={demo ? demoMap : personalMap}
             update={(patch) => setMap((current) => ({ ...current, ...patch }))} />} />
         <Route path="/guides" element={demo ? <section>
@@ -179,7 +200,7 @@ function AppShell() {
         <Route path="/backup" element={demo ? <Navigate to="/saved?demo=1" replace /> : <BackupPage catalog={catalog} />} />
         <Route path="/guide/:id" element={demo ? <Detail demo kind="guide" /> : catalog ? <GuidePage catalog={catalog} />
           : batchId || (!library && !storageUnavailable) ? catalogStatus : <Detail demo={false} kind="guide" />} />
-        <Route path="/place/:id" element={demo ? <Detail demo kind="place" /> : catalog ? <PlacePage catalog={catalog} user={userPlaces} />
+        <Route path="/place/:id" element={demo ? <Detail demo kind="place" /> : catalog ? <PlacePage catalog={catalog} user={userPlaces} onPreview={showCandidate} />
           : batchId || (!library && !storageUnavailable) ? catalogStatus : <Detail demo={false} kind="place" />} />
         <Route path="*" element={<Navigate to={'/map' + suffix} replace />} />
       </Routes>

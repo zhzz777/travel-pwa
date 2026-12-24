@@ -13,9 +13,12 @@ import type { LibraryStatus } from '../data/db'
 import { getMapPoints, mapCandidates, selectPlaces, straightDistance } from '../map/placeMap'
 import type { MapSession } from '../map/placeMap'
 import type { Coord } from '../map/sdkTypes'
+import { pendingMap, pinKey } from '../map/pendingMap'
+import type { CandidatePreviews, MapPin } from '../map/pendingMap'
 
-export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen }: {
+export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen, showPending, onShowPending, candidatePreviews }: {
   library: LibraryStatus; catalog: Catalog; user?: UserPlaces; session: RefObject<MapSession>; wasOpened: boolean; onOpen: () => void
+  showPending: boolean; onShowPending: (value: boolean) => void; candidatePreviews: CandidatePreviews
 }) {
   const [params, setParams] = useSearchParams()
   const [selection, setSelection] = useState<string[]>([])
@@ -46,11 +49,18 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen 
     const places = selectPlaces(scope.places, { query, category, review })
     return { scope, places, points: getMapPoints(places), confirmed: getMapPoints(scope.places).length }
   }, [catalog, guideId, routeId, day, planned, query, category, review])
+  const preview = useMemo(() => online && view === 'map' && showPending ? pendingMap(places, candidatePreviews)
+    : undefined, [online, view, showPending, places, candidatePreviews])
+  const pins = useMemo<MapPin[]>(() => preview ? [...points, ...preview.pins] : points, [points, preview])
+  const unlocated = preview?.unlocated ?? []
+  const unlocatedIds = new Set(unlocated.map(({ id }) => id))
+  const listed = places.filter(({ id }) => !unlocatedIds.has(id))
   const renamed = catalog.places.filter((place) => {
     const override = catalog.overrideById.get(place.id)
     return override && override.originalName !== place.name
   }).length
-  const selected = points.filter((point) => selection.includes(point.id))
+  const selected = pins.filter((point) => selection.includes(pinKey(point)))
+  const first = selected[0]
   const setFilter = (key: string, value: string) => {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
@@ -89,35 +99,58 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen 
       需要重新核对的位置：改名 {renamed} 处，已移除 {catalog.missingLocationOverrides.length} 处。
     </p>}
     {online && view === 'map' && <>
-      <TravelMap points={points} onSelect={setSelection} position={position} onLocation={setPosition}
+      <label className="pending-map-switch">
+        <input type="checkbox" role="switch" checked={showPending} onChange={(event) => {
+          setSelection([])
+          onShowPending(event.target.checked)
+        }} />
+        显示待核对地点
+      </label>
+      {showPending && <div className="pending-map-legend">
+        <span><b className="legend-verified" aria-hidden="true">●</b> 已核对</span>
+        <span><b className="legend-candidate" aria-hidden="true">○</b> 候选位置</span>
+        <span><b className="legend-area" aria-hidden="true">▣</b> 片区参考</span>
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">片区参考点 © OpenStreetMap</a>
+      </div>}
+      <TravelMap points={pins} onSelect={setSelection} position={position} onLocation={setPosition}
         session={session} wasOpened={wasOpened} onOpen={onOpen} />
-      {selected.length > 0 && <section ref={selectionCard} className="article-block map-selection" aria-label="地图地点卡">
+      {first && <section ref={selectionCard} className="article-block map-selection" aria-label="地图地点卡">
         <div className="page-heading">
-          <h2>{selected.length > 1 ? '相邻地点' : selected[0].name}</h2>
+          <h2>{selected.length > 1 ? '相邻地点' : first.preview?.kind === 'area' ? `${first.name}片区` : first.name}</h2>
           <button className="button secondary" onClick={() => setSelection([])}>收起地点卡</button>
         </div>
-        <ul className="place-list">{selected.map((point) => {
-          const place = catalog.placeById.get(point.id)
-          return <li key={point.id}>
-            <ArticleLink to={'/place/' + encodeURIComponent(point.id)}
-              title={selected.length > 1 ? point.name : '查看地点详情'}
-              subtitle={[place?.address, position ? '直线距离约 ' + straightDistance(position, point.coord) : '']
+        {first.preview && <p className="source-note">{first.preview.kind === 'area'
+          ? '片区参考点，列表内地点的具体位置待核对。' : '候选位置，核对后可导航。'}</p>}
+        <ul className="place-list">{selected.flatMap((point) => (point.preview?.placeIds ?? [point.id]).map((id) => {
+          const place = catalog.placeById.get(id)
+          return place && <li key={id}>
+            <ArticleLink to={'/place/' + encodeURIComponent(id)}
+              title={selected.length > 1 || point.preview?.kind === 'area' ? place.name : '查看地点详情'}
+              subtitle={[point.preview?.address ?? place.address, position && !point.preview ? '直线距离约 ' + straightDistance(position, point.coord) : '']
                 .filter(Boolean).join(' · ')} />
           </li>
-        })}</ul>
+        }))}</ul>
       </section>}
-      {points.length === 0 && <p className="source-note">
+      {pins.length === 0 && <p className="source-note">
         当前筛选下没有已核对的地图标记，可以先从下面的列表查看详情。
       </p>}
     </>}
-    {places.length ? <section className="article-block place-results">
-      <h2>{points.length ? '地点列表' : '待核对地点'}</h2>
-      <ul className="place-list">{places.map((place, index) => <li key={place.id + ':' + index}>
+    {listed.length > 0 && <section className="article-block place-results">
+      <h2>{pins.length ? '地点列表' : '待核对地点'}</h2>
+      <ul className="place-list">{listed.map((place, index) => <li key={place.id + ':' + index}>
         <ArticleLink to={'/place/' + encodeURIComponent(place.id)} title={place.name}
           subtitle={categoryLabel[place.category] + (place.status === 'pending' ? ' · 位置待核对' :
             ' · ' + place.address + (position ? ' · 直线距离约 ' + straightDistance(position, place.coord) : ''))} />
       </li>)}</ul>
-    </section> : <EmptyState icon="search" title="没有匹配的地点" text="试试其他关键词或分类。" action={null} />}
+    </section>}
+    {unlocated.length > 0 && <section className="article-block" aria-label="待定位地点">
+      <h2>待定位地点</h2>
+      <p className="source-note">打开地点详情可以查看攻略和搜索高德候选。</p>
+      <ul className="place-list">{unlocated.map((place) => <li key={place.id}>
+        <ArticleLink to={'/place/' + encodeURIComponent(place.id)} title={place.name} subtitle={categoryLabel[place.category]} />
+      </li>)}</ul>
+    </section>}
+    {!places.length && <EmptyState icon="search" title="没有匹配的地点" text="试试其他关键词或分类。" action={null} />}
     <details className="data-details">
       <summary>查看导入记录</summary>
       <LibraryStatusCard library={library} preview />
