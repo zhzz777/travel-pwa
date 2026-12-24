@@ -298,15 +298,20 @@ svg { flex-shrink: 0; }
 .amap-preview { margin-bottom: 8px; background: var(--pale); }
 
 .travel-marker {
-  display: grid;
-  place-items: center;
+  display: block;
   min-width: var(--tap);
   min-height: var(--tap);
+  max-width: 148px;
+  overflow: hidden;
+  padding-inline: 9px;
   border: 2px solid white;
-  border-radius: 50%;
+  border-radius: 13px;
   background: var(--blue);
   color: white;
+  font-size: 13px;
   font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   box-shadow: 0 2px 8px #153a4e55;
 }
 .travel-marker-group { background: #154255; }
@@ -321,8 +326,16 @@ svg { flex-shrink: 0; }
 .legend-area { color: #006654; }
 .legend-city { color: #485667; }
 .map-status-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; }
-.map-selection { position: relative; background: white; border: 1px solid var(--line); border-radius: 16px; padding: 10px; }
+.map-with-selection { position: relative; isolation: isolate; }
+.map-with-selection > .article-block { position: relative; z-index: 0; }
+.map-selection {
+  position: absolute; z-index: 2; inset: auto 8px 56px;
+  max-height: min(245px, 38vh); overflow: auto; overscroll-behavior: contain;
+  background: white; border: 1px solid var(--line); border-radius: 16px; padding: 10px;
+  box-shadow: 0 5px 22px #153a4e35;
+}
 .map-selection h2 { margin-bottom: 0; }
+.place-guide-links { margin-top: 4px; }
 .copy-address { width: 100%; min-height: var(--tap); padding: 8px; margin-top: 9px; border: 1px solid var(--line); border-radius: 9px; }
 
 .travel-current-location {

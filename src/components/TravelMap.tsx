@@ -14,6 +14,9 @@ const CITY_ZOOM = 11
 const POINT_ZOOM = 15
 const PADDING = [48, 36, 48, 36]
 const MAX_GROUP_ZOOM = 18
+// 可修改参数：为低缩放级别下的地名留出空间，街区视野内再拆开标记。
+const CITY_LABEL_GAP = 104
+const STREET_LABEL_GAP = 52
 
 type Runtime = { map: AmapMap; sdk: AmapSdk }
 
@@ -25,8 +28,8 @@ function makeMarker(sdk: AmapSdk, group: MapPin[], onSelect: () => void) {
   icon.className = group.length > 1 ? 'travel-marker travel-marker-group' : 'travel-marker'
   if (kind) icon.classList.add(`travel-marker-${kind}`)
   const count = kind === 'area' || kind === 'city' ? (first.preview?.placeIds.length ?? 0) : group.length
-  icon.textContent = kind === 'city' ? `待定位 ${count}`
-    : kind === 'area' || group.length > 1 ? String(count) : kind === 'candidate' ? '○' : '●'
+  icon.textContent = kind === 'city' ? `待定位 ${count}` : kind === 'area' ? `${first.name} · ${count}`
+    : group.length > 1 ? `${count} 处地点` : first.name
   const label = kind === 'city' ? `${first.name} · ${count} 个地点`
     : kind === 'area' ? `片区：${first.name} · ${count} 个待核对地点`
     : group.length > 1 ? `查看 ${count} 个相邻${kind === 'candidate' ? '候选位置' : '地点'}`
@@ -100,10 +103,11 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
         const pos = map.lngLatToContainer(coord)
         return { x: pos.getX(), y: pos.getY() }
       }
+      const gap = map.getZoom() < 15 ? CITY_LABEL_GAP : STREET_LABEL_GAP
       // 分开聚合已核对与候选点，片区和城市目录保留独立入口。
       const groups = [
-        ...groupPoints(points.filter((point) => !point.preview), project),
-        ...groupPoints(points.filter((point) => point.preview?.kind === 'candidate'), project),
+        ...groupPoints(points.filter((point) => !point.preview), project, gap),
+        ...groupPoints(points.filter((point) => point.preview?.kind === 'candidate'), project, gap),
         ...points.filter((point) => point.preview?.kind === 'area' || point.preview?.kind === 'city').map((point) => [point]),
       ]
       markers = groups.map((group) => makeMarker(sdk, group, () => {

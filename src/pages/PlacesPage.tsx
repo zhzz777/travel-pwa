@@ -1,7 +1,7 @@
 import { useOnline } from '../app/network'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import type { RefObject } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { TravelMap } from '../components/TravelMap'
 import { ArticleLink, CatalogSearch } from '../components/CatalogControls'
 import { LibraryStatusCard } from '../components/LibraryStatus'
@@ -16,16 +16,18 @@ import type { Coord } from '../map/sdkTypes'
 import { pendingMap, pinKey } from '../map/pendingMap'
 import type { CandidatePreviews, MapPin } from '../map/pendingMap'
 
+function placePath(id: string, branchLabel?: string) {
+  const branch = branchLabel ? '?' + new URLSearchParams({ branch: branchLabel }) : ''
+  return '/place/' + encodeURIComponent(id) + branch
+}
+
 export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen, showPending, onShowPending, candidatePreviews }: {
   library: LibraryStatus; catalog: Catalog; user?: UserPlaces; session: RefObject<MapSession>; wasOpened: boolean; onOpen: () => void
   showPending: boolean; onShowPending: (value: boolean) => void; candidatePreviews: CandidatePreviews
 }) {
   const [params, setParams] = useSearchParams()
   const [selection, setSelection] = useState<string[]>([])
-  const selectionCard = useRef<HTMLElement>(null)
-  useEffect(() => {
-    if (selection.length) selectionCard.current?.scrollIntoView({ block: 'nearest' })
-  }, [selection])
+  const navigate = useNavigate()
   const [position, setPosition] = useState<Coord | null>(null)
   const guideId = params.get('guide')
   const routeId = params.get('route')
@@ -52,6 +54,13 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
   const preview = useMemo(() => online && view === 'map' && showPending ? pendingMap(places, candidatePreviews)
     : undefined, [online, view, showPending, places, candidatePreviews])
   const pins = useMemo<MapPin[]>(() => preview ? [...points, ...preview.pins] : points, [points, preview])
+  const selectPins = useCallback((keys: string[]) => {
+    const point = keys.length === 1 ? pins.find((pin) => pinKey(pin) === keys[0]) : undefined
+    if (point && (!point.preview || point.preview.kind === 'candidate')) {
+      // 单个地点直接打开原攻略详情，并保留筛选条件和返回地图的历史。
+      void navigate(placePath(point.id, point.branchLabel), { state: { fromPage: true } })
+    } else setSelection(keys)
+  }, [navigate, pins])
   const unlocated = preview?.unlocated ?? []
   const unlocatedIds = new Set(unlocated.map(({ id }) => id))
   const listed = places.filter(({ id }) => !unlocatedIds.has(id))
@@ -113,9 +122,10 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
         <span><b className="legend-city" aria-hidden="true">▪</b> 待定位目录</span>
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">片区参考点 © OpenStreetMap</a>
       </div>}
-      <TravelMap points={pins} onSelect={setSelection} position={position} onLocation={setPosition}
+      <div className="map-with-selection">
+      <TravelMap points={pins} onSelect={selectPins} position={position} onLocation={setPosition}
         session={session} wasOpened={wasOpened} onOpen={onOpen} />
-      {first && <section ref={selectionCard} className="article-block map-selection" aria-label="地图地点卡">
+      {first && <section className="map-selection" aria-label="地图地点卡">
         <div className="page-heading">
           <h2>{selected.length > 1 ? '相邻地点' : first.preview?.kind === 'area' ? `${first.name}片区` : first.name}</h2>
           <button className="button secondary" onClick={() => setSelection([])}>收起地点卡</button>
@@ -125,16 +135,15 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
           : first.preview.kind === 'area' ? '片区参考点，列表内地点的具体位置待核对。' : '候选位置，核对后可导航。'}</p>}
         <ul className="place-list">{selected.flatMap((point) => (point.preview?.placeIds ?? [point.id]).map((id) => {
           const place = catalog.placeById.get(id)
-          const branch = point.branchLabel ? '?' + new URLSearchParams({ branch: point.branchLabel }) : ''
-          const showName = selected.length > 1 || point.preview?.kind === 'area' || point.preview?.kind === 'city'
           return place && <li key={JSON.stringify([id, point.branchLabel])}>
-            <ArticleLink to={'/place/' + encodeURIComponent(id) + branch}
-              title={showName ? (point.branchLabel ? point.name : place.name) : '查看地点详情'}
+            <ArticleLink to={placePath(id, point.branchLabel)}
+              title={point.branchLabel ? point.name : place.name}
               subtitle={[point.preview?.address ?? point.address ?? place.address, position && !point.preview ? '直线距离约 ' + straightDistance(position, point.coord) : '']
                 .filter(Boolean).join(' · ')} />
           </li>
         }))}</ul>
       </section>}
+      </div>
       {pins.length === 0 && <p className="source-note">
         当前筛选下没有已核对的地图标记，可以先从下面的列表查看详情。
       </p>}

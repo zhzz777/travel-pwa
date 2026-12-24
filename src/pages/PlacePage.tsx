@@ -104,6 +104,12 @@ export function PlacePage({ catalog, user, onPreview }: {
   const displayedPlace = branch && place.status === 'verified' ? {
     ...place, name: branchTitle(place.name, branch.label), address: branch.address, coord: branch.coord,
   } : place
+  const guides = place.guideIds.flatMap((guideId) => {
+    const guide = catalog.guideById.get(guideId)
+    return guide ? [guide] : []
+  })
+  // 地点没有单独的配图时，先展示已关联攻略的本地照片，并注明来源。
+  const photoIds = place.photoIds.length ? place.photoIds : [...new Set(guides.flatMap((guide) => guide.photoIds))]
   return <section className="article-page">
     <BackButton to="/map" />
     <h1>{displayedPlace.name}</h1>
@@ -113,20 +119,20 @@ export function PlacePage({ catalog, user, onPreview }: {
         onClick={() => setParams({ branch: label }, { replace: true, state })}>{label}</button>)}
     </div>}
     {place.status === 'pending' && place.address && <p className="place-meta">地址线索：{place.address}</p>}
-    {branch && (place.photoIds.length > 0 || place.guideIds.length > 0) &&
-      <p className="source-note">照片和攻略来自同一品牌的原笔记，所记门店可能与当前分店不同。</p>}
-    <PhotoGallery key={catalog.batchId + place.id} batchId={catalog.batchId} photoIds={place.photoIds} />
+    {guides.length > 0 && <section className="article-block place-guide-links"><h2>相关攻略</h2>
+      <ul className="place-list">{guides.map((guide) =>
+        <li key={guide.id}><ArticleLink to={'/guide/' + encodeURIComponent(guide.id)} title={guide.title} /></li>,
+      )}</ul>
+    </section>}
+    {!place.photoIds.length && photoIds.length > 0 && <p className="source-note">以下照片来自相关攻略。</p>}
+    <PhotoGallery key={catalog.batchId + place.id} batchId={catalog.batchId} photoIds={photoIds} />
+    {branch && (photoIds.length > 0 || guides.length > 0) &&
+      <p className="source-note">照片和攻略来自品牌原笔记，所记门店可能与当前分店不同。</p>}
     {place.summary && <section className="article-block"><h2>建议</h2>
       <p>{place.summary}</p>
       <p className="source-note">以上为原笔记或同组攻略中的记录，消费和营业情况以实际为准。</p>
     </section>}
     <ActionPanel key={JSON.stringify([place.id, branch?.label])} place={displayedPlace} user={user} />
     <LocationReview key={place.id + place.name} place={place} override={override} onPreview={onPreview} />
-    {place.guideIds.length > 0 && <section className="article-block"><h2>相关攻略</h2>
-      <ul className="place-list">{place.guideIds.map((id) => {
-        const guide = catalog.guideById.get(id)
-        return guide && <li key={id}><ArticleLink to={'/guide/' + encodeURIComponent(id)} title={guide.title} /></li>
-      })}</ul>
-    </section>}
   </section>
 }
