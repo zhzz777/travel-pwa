@@ -1,14 +1,14 @@
 :root {
   /* 可修改参数：主题色、内容宽度与控件的最小触控面积。 */
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-  color: #142f3d;
+  color: #112942;
   background: #e6eef0;
-  --text: #142f3d;
+  --text: #112942;
   --muted: #4f6875;
-  --blue: #075f79;
-  --pale: #eaf4f5;
+  --blue: #006cbe;
+  --pale: #eaf4ff;
   --line: #e2ecef;
-  --surface: #f7fafb;
+  --surface: #f4f6fa;
   --app-width: 560px;
   --tap: 44px;
   font-synthesis: none;
@@ -266,16 +266,6 @@ svg { flex-shrink: 0; }
 .guide-prose table { border-collapse: collapse; width: 100%; line-height: 1.55; background: #fff; }
 .guide-prose th, .guide-prose td { padding: 10px; text-align: start; border-bottom: 1px solid var(--line); min-width: 88px; }
 .guide-prose th { background: var(--pale); }
-.photo-gallery { border: 1px solid var(--line); border-radius: 17px; background: #fff; padding: 10px; }
-.photo-view { min-height: 100px; touch-action: pan-y; }
-.photo-gallery .local-photo { margin-bottom: 5px; }
-.photo-gallery .local-photo img { max-height: 310px; }
-.photo-open { border: 0; padding: 0; width: 100%; background: transparent; min-height: var(--tap); }
-.photo-dialog { max-width: min(92vw, 790px); border: 0; border-radius: 15px; padding: 9px; }
-.photo-dialog::backdrop { background: #081c25c9; }
-.photo-dialog form { display: flex; justify-content: end; margin-bottom: 8px; }
-.photo-dialog img { height: auto; width: auto; max-width: 100%; max-height: 75dvh !important; }
-.gallery-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
 .route-stops { padding-left: 2rem; display: grid; gap: 7px; }
 .route-stops li::marker { color: var(--blue); font-weight: 700; }
 .action-row, .guide-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -388,10 +378,6 @@ svg { flex-shrink: 0; }
 [data-category=photo] { --tone: #355fc2; }
 [data-category=transit] { --tone: #47596e; }
 [data-category=play] { --tone: #007b90; }
-.categories button[data-category]::before {
-  content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px;
-  background: var(--tone); border-radius: 50%; box-shadow: 0 0 0 1px white;
-}
 .explore .map-status-line { position: absolute; bottom: 32px; right: 12px; display: grid; gap: 6px; }
 .explore .map-status-line button { font-size: 13px; padding: 0 10px; }
 .explore .map-selection { bottom: 18px; }
@@ -409,15 +395,14 @@ svg { flex-shrink: 0; }
   box-shadow: 0 2px 7px #14395242; white-space: nowrap;
 }
 .travel-marker button {
-  display: flex; align-items: center; gap: 5px; min-width: 0; height: 40px; padding: 0 6px 0 4px;
+  display: flex; align-items: center; gap: 5px; min-width: 0; height: 42px; padding: 0 7px 0 5px;
   background: transparent; color: inherit; border: none; font-size: 13px; font-weight: 700;
 }
-.travel-marker b { background: var(--tone); color: white; padding: 5px 4px; font-size: 11px; border-radius: 9px; }
 .travel-marker span {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   overflow: hidden; white-space: normal; overflow-wrap: anywhere; line-height: 16px; text-align: left;
 }
-.travel-marker button + button { flex: none; justify-content: center; padding: 0 6px; min-width: 35px; background: #e2f3fc; color: #055e89; }
+.travel-marker button + button { flex: none; justify-content: center; padding: 0 6px; min-width: 39px; background: #e2f3fc; color: #055e89; }
 .travel-marker-candidate { border: 1px dashed #b85b13; background: #fff7e8; }
 .travel-marker-area { --tone: #126c55; background: #dcf7ed; }
 .travel-marker-city { --tone: #47596e; background: #edf3f7; }

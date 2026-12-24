@@ -2,7 +2,7 @@ import { Icon } from '../components/Icon'
 import { useOnline } from '../app/network'
 import { useCallback, useMemo, useState } from 'react'
 import type { RefObject } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { TravelMap } from '../components/TravelMap'
 import { ArticleLink, CatalogSearch } from '../components/CatalogControls'
 import { LibraryStatusCard } from '../components/LibraryStatus'
@@ -28,6 +28,7 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
 }) {
   const [params, setParams] = useSearchParams()
   const [selection, setSelection] = useState<string[]>([])
+  const location = useLocation()
   const navigate = useNavigate()
   const [position, setPosition] = useState<Coord | null>(null)
   const guideId = params.get('guide')
@@ -60,10 +61,9 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
     const point = keys.length === 1 ? pins.find((pin) => pinKey(pin) === keys[0]) : undefined
     if (point && (!point.preview || point.preview.kind === 'candidate')) {
       // 单个地点直接打开原攻略详情，并保留筛选条件和返回地图的历史。
-      void navigate(placePath(point.id, point.branchLabel), { state: { fromPage: true } })
+      void navigate(placePath(point.id, point.branchLabel), { state: { fromPage: true, background: location } })
     } else setSelection(keys)
-  }, [navigate, pins])
-  const listed = places
+  }, [navigate, pins, location])
   const renamed = catalog.places.filter((place) => {
     const override = catalog.overrideById.get(place.id)
     return override && override.originalName !== place.name
@@ -101,10 +101,12 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
       <div className="categories" role="group" aria-label="地点分类">
         <button aria-pressed={!category} onClick={() => setFilter('category', '')}>全部</button>
         {Object.entries(categoryLabel).map(([id, name]) => <button key={id} data-category={id}
-          aria-pressed={category === id} onClick={() => setFilter('category', id)}>{name}</button>)}
+          aria-pressed={category === id} onClick={() => setFilter('category', id)}><Icon name={id as keyof typeof categoryLabel} width="17" height="17" />{name}</button>)}
       </div>
     </div>
     {!mapView && <>
+    <details className="map-preferences" open={review !== '' || undefined}>
+      <summary><Icon name="pin" width="18" />地图设置与核对状态<Icon name="chevron" width="17" /></summary>
     <div className="categories" role="group" aria-label="核对状态">
       <button aria-pressed={!review} onClick={() => setFilter('review', '')}>全部状态</button>
       <button aria-pressed={review === 'pending'} onClick={() => setFilter('review', 'pending')}>待核对 {scope.places.length - confirmed}</button>
@@ -122,14 +124,15 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
         显示待核对地点
       </label>
       {showPending && <div className="pending-map-legend">
-        <span><b className="legend-verified" aria-hidden="true">●</b> 已核对</span>
-        <span><b className="legend-candidate" aria-hidden="true">○</b> 候选位置</span>
-        <span><b className="legend-area" aria-hidden="true">▣</b> 片区参考</span>
-        <span><b className="legend-city" aria-hidden="true">▪</b> 待定位目录</span>
+        <span><b className="legend-verified" aria-hidden="true"></b> 已核对</span>
+        <span><b className="legend-candidate" aria-hidden="true"></b> 候选位置</span>
+        <span><b className="legend-area" aria-hidden="true"></b> 片区参考</span>
+        <span><b className="legend-city" aria-hidden="true"></b> 待定位目录</span>
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">片区参考点 © OpenStreetMap</a>
       </div>}
     </>}
     <Link className="button secondary" to="/import">更新攻略</Link>
+    </details>
     </>}
     {mapView && <>
       <div className="map-with-selection">
@@ -138,7 +141,7 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
       {first && <section className="map-selection" aria-label="地图地点卡">
         <div className="page-heading">
           <h2>{selected.length > 1 ? '相邻地点' : first.preview?.kind === 'area' ? `${first.name}片区` : first.name}</h2>
-          <button className="button secondary" onClick={() => setSelection([])}>收起地点卡</button>
+          <button className="round-control" aria-label="收起地点卡" onClick={() => setSelection([])}><Icon name="close" /></button>
         </div>
         {first.preview && <p className="source-note">{first.preview.kind === 'city'
           ? '点地点名查看照片和攻略。'
@@ -146,7 +149,7 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
         <ul className="place-list">{selected.flatMap((point) => (point.preview?.placeIds ?? [point.id]).map((id) => {
           const place = catalog.placeById.get(id)
           return place && <li key={JSON.stringify([id, point.branchLabel])}>
-            <ArticleLink to={placePath(id, point.branchLabel)}
+            <ArticleLink background={location} to={placePath(id, point.branchLabel)}
               title={point.branchLabel ? point.name : place.name}
               subtitle={[categoryLabel[place.category], point.preview ? '待核对' : '', point.preview?.address ?? point.address ?? place.address, position && !point.preview ? '直线距离约 ' + straightDistance(position, point.coord) : '']
                 .filter(Boolean).join(' · ')} />
@@ -155,11 +158,11 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
       </section>}
       </div>
       {pins.length === 0 && <p className="map-empty">没有匹配的地点，请调整筛选。</p>}
-      {review && <button className="button secondary reset-review" onClick={() => setFilter('review', '')}>清除核对筛选 ×</button>}
+      {review && <button className="button secondary reset-review" onClick={() => setFilter('review', '')}>清除核对筛选 <Icon name="close" /></button>}
     </>}
-    {!mapView && listed.length > 0 && <section className="article-block place-results">
-      <h2>{pins.length ? '地点列表' : '待核对地点'}</h2>
-      <ul className="place-list">{listed.map((place, index) => <li key={place.id + ':' + index}>
+    {!mapView && places.length > 0 && <section className="article-block place-results">
+      <h2>{pins.length ? '地点列表' : '待核对地点'} <small>{places.length}</small></h2>
+      <ul className="place-list">{places.map((place, index) => <li key={place.id + ':' + index}>
         <ArticleLink to={'/place/' + encodeURIComponent(place.id)} title={place.name}
           subtitle={categoryLabel[place.category] + (place.status === 'pending' ? ' · 位置待核对' :
             ' · ' + place.address + (position ? ' · 直线距离约 ' + straightDistance(position, place.coord) : ''))} />

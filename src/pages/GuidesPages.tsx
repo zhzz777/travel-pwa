@@ -1,7 +1,9 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useRef, useState, useEffect } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArticleLink, BackButton, CatalogSearch } from '../components/CatalogControls'
 import { EmptyState } from '../components/EmptyState'
+import { LocalPhoto } from '../components/LocalPhoto'
+import { Icon } from '../components/Icon'
 import { PhotoGallery } from '../components/PhotoGallery'
 import { categoryLabel, getRoutePlaces, matchesSearch } from '../data/catalog'
 import type { Catalog } from '../data/catalog'
@@ -11,6 +13,21 @@ const GuideText = lazy(() => import('../components/GuideText').then(({ GuideText
 function ArticleText({ body }: { body: string }) {
   // Markdown 渲染按需加载，让导入和地图列表入口保持轻量。
   return <Suspense fallback={<p role="status">正在打开正文…</p>}><GuideText body={body} /></Suspense>
+}
+
+// 只读取靠近可视区的封面，避免打开攻略时同时解码整批照片。
+function Cover({ batchId, photoId }: { batchId: string; photoId?: string }) {
+  const host = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    if (!photoId) return
+    const watch = new IntersectionObserver(([item]) => setVisible(item.isIntersecting), { rootMargin: '350px' })
+    watch.observe(host.current!)
+    return () => watch.disconnect()
+  }, [photoId])
+  return <div ref={host} className="note-cover">
+    {photoId && visible ? <LocalPhoto key={batchId + photoId} batchId={batchId} photoId={photoId} /> : <Icon name="book" width="36" height="36" />}
+  </div>
 }
 
 const shelves = [
@@ -46,10 +63,13 @@ export function GuidesPage({ catalog }: { catalog: Catalog }) {
       {shelves.map(({ id, label }) => <button key={id} aria-pressed={shelf === id}
         onClick={() => filter('shelf', id)}>{label}</button>)}
     </div>
-    {hasResults ? <ul className="place-list">
+    {hasResults ? <ul className={shelf === 'notes' ? 'place-list note-grid' : 'place-list'}>
       {shelf === 'notes' && guides.map((guide) => <li key={guide.id}>
-        <ArticleLink to={'/guide/' + encodeURIComponent(guide.id)} title={guide.title}
-          subtitle={guide.photoIds.length ? guide.photoIds.length + ' 张照片' : undefined} />
+        <Link className="note-card" state={{ fromPage: true }} to={'/guide/' + encodeURIComponent(guide.id)}>
+          <Cover batchId={catalog.batchId} photoId={guide.photoIds[0]} />
+          <strong>{guide.title}</strong>
+          {!!guide.photoIds.length && <small><Icon name="photos" width="15" height="15" />{guide.photoIds.length} 张照片</small>}
+        </Link>
       </li>)}
       {shelf === 'reference' && sections.map((section) => <li key={section.order}>
         <ArticleLink to={'/guides/section/' + section.order} title={section.title} />

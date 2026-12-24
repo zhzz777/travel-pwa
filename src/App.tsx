@@ -1,3 +1,4 @@
+import { PlaceSheet } from './components/PlaceSheet'
 import { searchQingdaoPlaces } from './map/poiSearch'
 import { useOnline } from './app/network'
 import type { MapSession } from './map/placeMap'
@@ -74,16 +75,20 @@ function AppShell() {
   const [showPending, setShowPending] = useState(true)
   const [candidateSession, setCandidateSession] = useState<{ batchId: string; places: CandidatePreviews }>()
   const scrollPositions = useRef(new Map<string, number>())
-  const routeKey = location.key
+  const [library, setLibrary] = useState<LibraryStatus>()
+  const batchId = library?.active?.batchId
+  // 弹窗保留地图实例，返回时无需重新加载瓦片和标记。
+  const background = !demo && batchId && location.pathname.startsWith('/place/') &&
+    location.state?.background?.pathname === '/map' ? location.state.background : undefined
+  const routeKey = background?.key ?? location.key
   const navigate = useNavigate()
   const currentPath = useRef(location.pathname)
   const importing = useRef(false)
-  const [library, setLibrary] = useState<LibraryStatus>()
   const [storageUnavailable, setStorageUnavailable] = useState(false)
   const [loadedCatalog, setLoadedCatalog] = useState<Catalog>()
   const [catalogError, setCatalogError] = useState<string>()
   const [userPlaces, setUserPlaces] = useState<UserPlaces>()
-  const batchId = library?.active?.batchId
+
   const candidatePreviews = candidateSession && candidateSession.batchId === batchId ? candidateSession.places : noPreviews
   // 换包时只显示新批次的目录，避免新旧信息在同个页面混用。
   const catalog = !demo && loadedCatalog?.batchId === batchId ? loadedCatalog : undefined
@@ -205,7 +210,7 @@ function AppShell() {
       onScroll={(event) => scrollPositions.current.set(routeKey, event.currentTarget.scrollTop)}>
       <Suspense fallback={null}><PwaStatus /></Suspense>
       <Suspense fallback={<p role="status">正在打开页面…</p>}>
-      <Routes>
+      <Routes location={background ?? location}>
         <Route path="/" element={library || storageUnavailable
           ? <Navigate to={library?.active ? '/map' : '/import'} replace />
           : <p role="status">正在读取本地攻略…</p>} />
@@ -245,6 +250,11 @@ function AppShell() {
           : batchId || (!library && !storageUnavailable) ? catalogStatus : <Detail demo={false} kind="place" />} />
         <Route path="*" element={<Navigate to={'/map' + suffix} replace />} />
       </Routes>
+      {background && catalog && <Routes>
+        <Route path="/place/:id" element={<PlaceSheet>
+          <PlacePage sheet catalog={catalog} user={userPlaces} previews={previews} onPreview={showCandidate} />
+        </PlaceSheet>} />
+      </Routes>}
       </Suspense>
     </main>
     <nav className="tab-bar" aria-label="主导航">

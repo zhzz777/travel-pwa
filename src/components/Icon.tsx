@@ -1,6 +1,16 @@
 import type { SVGProps } from 'react'
 
+import { symbols } from './symbols'
+
 const paths = {
+  ...symbols,
+  close: 'M6 6l12 12M18 6 6 18',
+  next: 'm9 5 7 7-7 7',
+  previous: 'm15 5-7 7 7 7',
+  locate: 'M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  expand: 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
+  compass: 'M3 11 21 3l-8 18-2-8z',
+  photos: 'M7 3h12a2 2 0 012 2v12H7zM3 7v14h14M7 14l5-5 4 4 2-2 3 3M17 7h.1',
   map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15',
   book: 'M12 6v15 M3 4c5-1 7 0 9 2 2-2 4-3 9-2v15c-5-1-7 0-9 2-2-2-4-3-9-2z',
   calendar: 'M7 3v4 M17 3v4 M3 10h18 M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z',

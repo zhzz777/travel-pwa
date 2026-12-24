@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { db } from '../data/db'
 
-export function LocalPhoto({ batchId, photoId, expandable = false }: { batchId: string; photoId: string; expandable?: boolean }) {
+export function LocalPhoto({ batchId, photoId, onOpen }: { batchId: string; photoId: string; onOpen?: () => void }) {
   const [photo, setPhoto] = useState<{ url: string; caption: string }>()
   const [unavailable, setUnavailable] = useState(false)
-  const viewer = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -33,13 +32,7 @@ export function LocalPhoto({ batchId, photoId, expandable = false }: { batchId: 
   const image = <img src={photo.url} alt={alt} loading="lazy" decoding="async"
     onError={() => setUnavailable(true)} />
   return <figure className="local-photo">
-    {expandable ? <>
-      <button type="button" className="photo-open" aria-label="放大照片" onClick={() => viewer.current?.showModal()}>{image}</button>
-      <dialog ref={viewer} className="photo-dialog" aria-label="照片预览">
-        <form method="dialog"><button type="submit" className="button secondary">关闭照片</button></form>
-        <img src={photo.url} alt={alt} loading="lazy" />
-      </dialog>
-    </> : image}
+    {onOpen ? <button type="button" className="photo-open" aria-label="放大照片" onClick={onOpen}>{image}</button> : image}
     {photo.caption && <figcaption>{photo.caption}</figcaption>}
   </figure>
 }

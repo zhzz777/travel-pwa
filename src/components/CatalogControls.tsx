@@ -10,8 +10,8 @@ export function BackButton({ to }: { to: string }) {
   </button>
 }
 
-export function ArticleLink({ to, title, subtitle }: { to: string; title: string; subtitle?: string }) {
-  return <Link className="entry" to={to} state={{ fromPage: true }}>
+export function ArticleLink({ to, title, subtitle, background }: { background?: ReturnType<typeof useLocation>; to: string; title: string; subtitle?: string }) {
+  return <Link className="entry" to={to} state={{ fromPage: true, background }}>
     <span><strong>{title}</strong>{subtitle && <small>{subtitle}</small>}</span>
     <Icon name="arrow" width="18" height="18" />
   </Link>

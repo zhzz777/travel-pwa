@@ -1,3 +1,5 @@
+import { markerIcon } from './symbols'
+import { Icon } from './Icon'
 import { useOnline } from '../app/network'
 import type { RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
@@ -14,7 +16,7 @@ const CITY_ZOOM = 13
 const POINT_ZOOM = 16
 type Runtime = { map: AmapMap; sdk: AmapSdk; markers: Map<string, ReturnType<typeof makeMarker>> }
 
-function makeMarker(sdk: AmapSdk, group: MapPin[], select: (keys: string[]) => void) {
+function makeMarker(sdk: AmapSdk, group: MapPin[], shift: number, select: (keys: string[]) => void) {
   const first = group[0]
   const kind = first.preview?.kind
   const icon = document.createElement('div')
@@ -29,6 +31,10 @@ function makeMarker(sdk: AmapSdk, group: MapPin[], select: (keys: string[]) => v
   badge.textContent = directory ? (kind === 'city' ? '待定位' : '片区') : first.category ? categoryLabel[first.category] : '地点'
   name.textContent = directory ? first.name + ' · ' + first.preview?.placeIds.length :
     (kind === 'candidate' ? (first.preview?.address?.includes('参考') ? '参考·' : '候选·') : '') + first.name
+  if (!directory && first.category) {
+    badge.replaceChildren(markerIcon(first.category))
+    button.setAttribute('aria-label', categoryLabel[first.category] + ' · ' + name.textContent)
+  }
   button.append(badge, name)
   button.onclick = () => select([pinKey(first)])
   icon.append(button)
@@ -40,7 +46,13 @@ function makeMarker(sdk: AmapSdk, group: MapPin[], select: (keys: string[]) => v
     more.onclick = () => select(group.map(pinKey))
     icon.append(more)
   }
-  return new sdk.Marker({ position: first.coord, title: first.name, content: icon, anchor: 'center' })
+  // 点位始终锚定实际坐标，仅让文字气泡向屏幕中央避让。
+  const anchor = document.createElement('div')
+  anchor.className = 'marker-anchor'
+  anchor.dataset.category = icon.dataset.category
+  icon.style.left = shift + 'px'
+  anchor.append(icon)
+  return new sdk.Marker({ position: first.coord, title: first.name, content: anchor, anchor: 'center' })
 }
 
 // 直接计算经纬度范围，避免为适配视野临时创建整批高德标记。
@@ -49,7 +61,9 @@ function fit(map: AmapMap, points: MapPin[], box: HTMLElement) {
   const x = points.map(p => p.coord[0])
   const y = points.map(p => p.coord[1])
   const width = Math.max(80, box.clientWidth - 160)
-  const height = Math.max(80, box.clientHeight - 300)
+  const toolbar = box.closest('.explore')?.querySelector('.explore-tools')
+  const inset = (toolbar?.getBoundingClientRect().bottom ?? 0) - box.getBoundingClientRect().top
+  const height = Math.max(24, box.clientHeight - Math.max(300, 2 * (inset + 55)))
   const span = Math.max((Math.max(...x) - Math.min(...x)) / width,
     (Math.max(...y) - Math.min(...y)) / (0.8 * height), 1e-8)
   const zoom = points[0].preview?.kind === 'city' && points.length === 1 ? CITY_ZOOM :
@@ -108,6 +122,9 @@ export function TravelMap({ scopeKey, overview, points, onSelect, onLocation, po
     const { markers } = runtime
     const signature = scopeKey
     const box = container.current!
+    const tools = box.closest('.explore')?.querySelector('.explore-tools')
+    const controls = box.parentElement?.querySelector('.map-status-line')
+    const shell = box.closest('.explore')
     const remember = () => {
       try {
         const center = map.getCenter()
@@ -122,31 +139,39 @@ export function TravelMap({ scopeKey, overview, points, onSelect, onLocation, po
     const draw = () => {
       frame = 0
       if (runtime !== activeRuntime.current) return
-      const groups: { x: number; y: number; pins: MapPin[] }[] = []
+      const groups: { x: number; y: number; shift: number; pins: MapPin[] }[] = []
       const width = box.clientWidth, height = box.clientHeight
       try {
-        // 只安排可视区标签，优先显示屏内地点，边缘留少量预绘空间。
+        // 按真实控件边界避让安全区；可修改参数与 CSS 中的标签宽高一致。
+        const bounds = box.getBoundingClientRect()
+        const controlBox = controls?.getBoundingClientRect()
+        const edges = shell ? getComputedStyle(shell) : undefined
+        const leftInset = parseFloat(edges?.getPropertyValue('--left') ?? '') || 0
+        const rightInset = parseFloat(edges?.getPropertyValue('--right') ?? '') || 0
+        const top = Math.min((tools?.getBoundingClientRect().bottom ?? bounds.top) - bounds.top + 47, height / 2)
         const visible = points.map(pin => {
           const pos = map.lngLatToContainer(pin.coord)
-          const x = pos.getX(), y = pos.getY()
-          return { pin, x, y, edge: Number(x < 76 || x > width - 76 || y < 128 || y > height - 28) }
-        }).filter(({x,y}) => x >= -80 && x <= width + 80 && y >= -40 && y <= height + 40)
-        visible.sort((a,b) => a.edge - b.edge)
-        for (const {pin, x, y} of visible) {
-          const near = groups.find(g => Math.abs(x - g.x) < 156 && Math.abs(y - g.y) < 46)
+          const px = pos.getX(), y = pos.getY()
+          const right = controlBox && y > controlBox.top - bounds.top - 4 ? controlBox.left - bounds.left : width - rightInset
+          const x = Math.max(leftInset + 81, Math.min(px, right - 81))
+          return { pin, x, y, px, shift: Math.round(x - px), right }
+        }).filter(({px,y,right}) => px >= leftInset + 5 && px <= right - 5 && y >= top && y < height - 24)
+        visible.sort((a,b) => Math.abs(a.shift) - Math.abs(b.shift))
+        for (const {pin, x, y, shift} of visible) {
+          const near = groups.find(g => Math.abs(x - g.x) < 157 && Math.abs(y - g.y) < 56)
           if (near) near.pins.push(pin)
-          else groups.push({ x, y, pins: [pin] })
+          else groups.push({ x, y, shift, pins: [pin] })
         }
       } catch {
         return // 底图尚未就绪，等待 complete。
       }
       const keep = new Set<string>()
       const add: ReturnType<typeof makeMarker>[] = []
-      for (const {pins} of groups) {
-        const key = JSON.stringify([pins[0], pins.map(pinKey)])
+      for (const {pins, shift} of groups) {
+        const key = JSON.stringify([scopeKey, shift, pins[0], pins.map(pinKey)])
         keep.add(key)
         if (markers.has(key)) continue
-        const marker = makeMarker(sdk, pins, ids => {
+        const marker = makeMarker(sdk, pins, shift, ids => {
           remember()
           onSelect(ids)
           if (ids.length > 1 && map.getZoom() < 18) map.setZoomAndCenter(Math.min(18, map.getZoom()+2), pins[0].coord, true)
@@ -176,6 +201,7 @@ export function TravelMap({ scopeKey, overview, points, onSelect, onLocation, po
     redraw()
     const resize = new ResizeObserver(redraw)
     resize.observe(box)
+    if (tools) resize.observe(tools)
     map.on('moveend', redraw)
     map.on('zoomend', redraw)
     map.on('complete', redraw)
@@ -235,11 +261,11 @@ export function TravelMap({ scopeKey, overview, points, onSelect, onLocation, po
       {error ? '重试高德地图' : '加载高德底图'}
     </button>}
     {runtime && <div className="map-status-line">
-      <button type="button" className="button secondary" disabled={locating || !online} onClick={locate}>
-        {locating ? '定位中…' : '定位我'}
+      <button type="button" className="button secondary" aria-label={locating ? "定位中" : "定位我"} disabled={locating || !online} onClick={locate}>
+        <Icon name="locate" />
       </button>
-      <button type="button" className="button secondary" disabled={!points.length}
-        onClick={() => container.current && fit(runtime.map, points, container.current)}>全览</button>
+      <button type="button" className="button secondary" aria-label="全览" disabled={!points.length}
+        onClick={() => container.current && fit(runtime.map, points, container.current)}><Icon name="expand" /></button>
     </div>}
     {locationMessage && <p role="status" className="source-note">{locationMessage}</p>}
   </section>

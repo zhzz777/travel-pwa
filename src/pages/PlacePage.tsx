@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { localDay } from '../data/personal'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -67,11 +68,11 @@ function ActionPanel({ place, user }: { place: Place; user?: UserPlaces }) {
   return <section className="article-block" aria-label="地点操作">
     <div className="action-row">
       <button className="button secondary" aria-pressed={saved} disabled={!user || working}
-        onClick={save}>{saved ? '已收藏' : '收藏'}</button>
+        onClick={save}><Icon name="heart" width="18" fill={saved ? "currentColor" : "none"} />{saved ? '已收藏' : '收藏'}</button>
       <button className="button secondary" aria-expanded={planning} disabled={working}
-        onClick={() => setPlanning(!planning)}>加入行程</button>
+        onClick={() => setPlanning(!planning)}><Icon name="calendar" width="18" />加入行程</button>
       {navigation ? <>
-        <a className="button primary" href={navigation.app} target="_blank" rel="noopener noreferrer">打开高德导航</a>
+        <a className="button primary" href={navigation.app} target="_blank" rel="noopener noreferrer"><Icon name="compass" width="18" />打开高德导航</a>
         <a className="button secondary" href={navigation.web} target="_blank" rel="noopener noreferrer">网页路线</a>
         <button type="button" className="button secondary" onClick={copyAddress}>复制地址</button>
       </>
@@ -88,8 +89,8 @@ function ActionPanel({ place, user }: { place: Place; user?: UserPlaces }) {
   </section>
 }
 
-export function PlacePage({ catalog, user, previews, onPreview }: {
-  catalog: Catalog; user?: UserPlaces; previews: ReadonlyMap<string, LocationCandidate>; onPreview: (place: Place, candidate: LocationCandidate) => void
+export function PlacePage({ sheet, catalog, user, previews, onPreview }: {
+  sheet?: boolean; catalog: Catalog; user?: UserPlaces; previews: ReadonlyMap<string, LocationCandidate>; onPreview: (place: Place, candidate: LocationCandidate) => void
 }) {
   const { id } = useParams()
   const [params, setParams] = useSearchParams()
@@ -110,10 +111,10 @@ export function PlacePage({ catalog, user, previews, onPreview }: {
   })
   // 地点没有单独的配图时，先展示已关联攻略的本地照片，并注明来源。
   const photoIds = place.photoIds.length ? place.photoIds : [...new Set(guides.flatMap((guide) => guide.photoIds))]
-  return <section className="article-page">
-    <BackButton to="/map" />
+  return <section className="article-page place-detail">
+    {!sheet && <BackButton to="/map" />}
     <h1>{displayedPlace.name}</h1>
-    <p className="place-meta">{categoryLabel[place.category]} · {displayedPlace.status === 'pending' ? (previews.get(place.id)?.address ?? displayedPlace.mapHint?.address ?? '位置待核对') : displayedPlace.address}</p>
+    <p className="place-meta"><span data-category={place.category}><Icon name={place.category} width="16" height="16" />{categoryLabel[place.category]}</span> {displayedPlace.status === 'pending' ? (previews.get(place.id)?.address ?? displayedPlace.mapHint?.address ?? '位置待核对') : displayedPlace.address}</p>
     {branches.length > 1 && <div className="categories" role="group" aria-label="选择分店">
       {branches.map(({ label }) => <button key={label} type="button" aria-pressed={label === branch?.label}
         onClick={() => setParams({ branch: label }, { replace: true, state })}>{label}</button>)}
