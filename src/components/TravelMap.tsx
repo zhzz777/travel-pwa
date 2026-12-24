@@ -94,15 +94,30 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
       markers = []
     }
     const remember = () => {
-      const center = map.getCenter()
-      session.current.viewport = { signature, center: [center.getLng(), center.getLat()], zoom: map.getZoom() }
+      try {
+        const center = map.getCenter()
+        const zoom = map.getZoom()
+        const coord: Coord = [center.getLng(), center.getLat()]
+        if (coord.every(Number.isFinite) && Number.isFinite(zoom)) session.current.viewport = { signature, center: coord, zoom }
+      } catch {
+        // 高德在切换页面或视野尚未稳定时可能读不到中心，沿用最近一次有效视野。
+      }
     }
     const redraw = () => {
-      clear()
-      const project = (coord: Coord) => {
-        const pos = map.lngLatToContainer(coord)
-        return { x: pos.getX(), y: pos.getY() }
+      if (runtime !== activeRuntime.current) return
+      const pixels = new Map<Coord, { x: number; y: number }>()
+      try {
+        for (const { coord } of points) {
+          const pos = map.lngLatToContainer(coord)
+          if (!Number.isFinite(pos.getX()) || !Number.isFinite(pos.getY())) return
+          pixels.set(coord, { x: pos.getX(), y: pos.getY() })
+        }
+      } catch {
+        // 等视野恢复后，由高德下一次完成或移动事件重绘标记。
+        return
       }
+      clear()
+      const project = (coord: Coord) => pixels.get(coord)!
       const gap = map.getZoom() < 15 ? CITY_LABEL_GAP : STREET_LABEL_GAP
       // 分开聚合已核对与候选点，片区和城市目录保留独立入口。
       const groups = [
@@ -147,7 +162,6 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
       map.off('moveend', redraw)
       map.off('zoomend', redraw)
       map.off('complete', redraw)
-      remember()
       clear()
     }
     detachOverlay.current = detach
