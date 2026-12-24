@@ -119,13 +119,13 @@ export function PlacePage({ catalog, user, previews, onPreview }: {
         onClick={() => setParams({ branch: label }, { replace: true, state })}>{label}</button>)}
     </div>}
     {place.status === 'pending' && place.address && !previews.has(place.id) && <p className="place-meta">地址线索：{place.address}</p>}
+    {!place.photoIds.length && photoIds.length > 0 && <p className="source-note">以下照片来自相关攻略。</p>}
+    <PhotoGallery key={catalog.batchId + place.id} batchId={catalog.batchId} photoIds={photoIds} />
     {guides.length > 0 && <section className="article-block place-guide-links"><h2>相关攻略</h2>
       <ul className="place-list">{guides.map((guide) =>
         <li key={guide.id}><ArticleLink to={'/guide/' + encodeURIComponent(guide.id)} title={guide.title} /></li>,
       )}</ul>
     </section>}
-    {!place.photoIds.length && photoIds.length > 0 && <p className="source-note">以下照片来自相关攻略。</p>}
-    <PhotoGallery key={catalog.batchId + place.id} batchId={catalog.batchId} photoIds={photoIds} />
     {branch && (photoIds.length > 0 || guides.length > 0) &&
       <p className="source-note">照片和攻略来自品牌原笔记，所记门店可能与当前分店不同。</p>}
     {place.summary && <section className="article-block"><h2>建议</h2>

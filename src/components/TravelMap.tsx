@@ -2,47 +2,64 @@ import { useOnline } from '../app/network'
 import type { RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { loadAmapSdk, mapConfig } from '../map/loader'
-import { groupPoints } from '../map/placeMap'
+import { categoryLabel } from '../data/catalog'
 import type { MapSession } from '../map/placeMap'
 import { pinKey, QINGDAO_MAP_CENTER } from '../map/pendingMap'
 import type { MapPin } from '../map/pendingMap'
 import { locateOnce } from '../map/geolocation'
 import type { AmapMap, AmapSdk, Coord } from '../map/sdkTypes'
 
-// 可修改参数：青岛默认视野、单点聚焦级别、边距和聚合按钮放大上限。
-const CITY_ZOOM = 11
-const POINT_ZOOM = 15
-const PADDING = [48, 36, 48, 36]
-const MAX_GROUP_ZOOM = 18
-// 可修改参数：为低缩放级别下的地名留出空间，街区视野内再拆开标记。
-const CITY_LABEL_GAP = 104
-const STREET_LABEL_GAP = 52
+// 可修改参数：默认展示青岛沿海城区，单点聚焦到街区。
+const CITY_ZOOM = 12
+const POINT_ZOOM = 16
+type Runtime = { map: AmapMap; sdk: AmapSdk; markers: Map<string, ReturnType<typeof makeMarker>> }
 
-type Runtime = { map: AmapMap; sdk: AmapSdk }
-
-function makeMarker(sdk: AmapSdk, group: MapPin[], onSelect: () => void) {
+function makeMarker(sdk: AmapSdk, group: MapPin[], select: (keys: string[]) => void) {
   const first = group[0]
   const kind = first.preview?.kind
-  const icon = document.createElement('button')
-  icon.type = 'button'
-  icon.className = group.length > 1 ? 'travel-marker travel-marker-group' : 'travel-marker'
-  if (kind) icon.classList.add(`travel-marker-${kind}`)
-  const count = kind === 'area' || kind === 'city' ? (first.preview?.placeIds.length ?? 0) : group.length
-  icon.textContent = kind === 'city' ? `待定位 ${count}` : kind === 'area' ? `${first.name} · ${count}`
-    : group.length > 1 ? `${count} 处地点` : kind === 'candidate' && first.preview?.address?.includes('参考') ? first.name + ' · 参考' : first.name
-  const label = kind === 'city' ? `${first.name} · ${count} 个地点`
-    : kind === 'area' ? `片区：${first.name} · ${count} 个待核对地点`
-    : group.length > 1 ? `查看 ${count} 个相邻${kind === 'candidate' ? '候选位置' : '地点'}`
-    : (kind === 'candidate' ? '候选位置：' : '地图标记：') + first.name
-  icon.setAttribute('aria-label', label)
-  icon.addEventListener('click', onSelect)
-  return {
-    marker: new sdk.Marker({ position: first.coord, title: first.name, content: icon, anchor: 'center' }),
-    removeHandler: () => icon.removeEventListener('click', onSelect),
+  const icon = document.createElement('div')
+  icon.className = 'travel-marker'
+  icon.dataset.category = first.category ?? ''
+  if (kind) icon.classList.add('travel-marker-' + kind)
+  const button = document.createElement('button')
+  button.type = 'button'
+  const badge = document.createElement('b')
+  const name = document.createElement('span')
+  const directory = kind === 'area' || kind === 'city'
+  badge.textContent = directory ? (kind === 'city' ? '待定位' : '片区') : first.category ? categoryLabel[first.category] : '地点'
+  name.textContent = directory ? first.name + ' · ' + first.preview?.placeIds.length :
+    (kind === 'candidate' ? (first.preview?.address?.includes('参考') ? '参考·' : '候选·') : '') + first.name
+  button.append(badge, name)
+  button.onclick = () => select([pinKey(first)])
+  icon.append(button)
+  if (group.length > 1) {
+    const more = document.createElement('button')
+    more.type = 'button'
+    more.textContent = '+' + (group.length - 1)
+    more.setAttribute('aria-label', '查看附近 ' + group.length + ' 处地点')
+    more.onclick = () => select(group.map(pinKey))
+    icon.append(more)
   }
+  return new sdk.Marker({ position: first.coord, title: first.name, content: icon, anchor: 'center' })
 }
 
-export function TravelMap({ points, onSelect, onLocation, position, session, wasOpened, onOpen }: {
+// 直接计算经纬度范围，避免为适配视野临时创建整批高德标记。
+function fit(map: AmapMap, points: MapPin[], box: HTMLElement) {
+  if (!points.length) return
+  const x = points.map(p => p.coord[0])
+  const y = points.map(p => p.coord[1])
+  const width = Math.max(80, box.clientWidth - 160)
+  const height = Math.max(80, box.clientHeight - 300)
+  const span = Math.max((Math.max(...x) - Math.min(...x)) / width,
+    (Math.max(...y) - Math.min(...y)) / (0.8 * height), 1e-8)
+  const zoom = points[0].preview?.kind === 'city' && points.length === 1 ? CITY_ZOOM :
+    Math.min(POINT_ZOOM, Math.floor(Math.log2(360 / (256 * span))))
+  map.setZoomAndCenter(zoom, [(Math.max(...x) + Math.min(...x))/2, (Math.max(...y) + Math.min(...y))/2], true)
+}
+
+export function TravelMap({ scopeKey, overview, points, onSelect, onLocation, position, session, wasOpened, onOpen }: {
+  scopeKey: string
+  overview: boolean
   points: MapPin[]
   onSelect: (ids: string[]) => void
   onLocation: (position: Coord | null) => void
@@ -53,6 +70,7 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
 }) {
   const config = mapConfig()
   const container = useRef<HTMLDivElement>(null)
+  const scope = useRef<string | undefined>(undefined)
   const activeRuntime = useRef<Runtime>(null)
   const detachOverlay = useRef<(() => void) | null>(null)
   const [runtime, setRuntime] = useState<Runtime>()
@@ -68,7 +86,8 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
     loadAmapSdk().then((sdk) => {
       if (cancelled || !container.current) return
       const map = new sdk.Map(container.current, { center: QINGDAO_MAP_CENTER, zoom: CITY_ZOOM, viewMode: '2D', resizeEnable: true })
-      const instance = { map, sdk }
+      const instance: Runtime = { map, sdk, markers: new Map() }
+      scope.current = undefined
       activeRuntime.current = instance
       setRuntime(instance)
     }).catch((reason: unknown) => {
@@ -86,13 +105,9 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
   useEffect(() => {
     if (!runtime || runtime !== activeRuntime.current) return
     const { sdk, map } = runtime
-    let markers: ReturnType<typeof makeMarker>[] = []
-    const signature = JSON.stringify(points.map((point) => [pinKey(point), point.coord]))
-    const clear = () => {
-      if (markers.length) map.remove(markers.map(({ marker }) => marker))
-      markers.forEach(({ removeHandler }) => removeHandler())
-      markers = []
-    }
+    const { markers } = runtime
+    const signature = scopeKey
+    const box = container.current!
     const remember = () => {
       try {
         const center = map.getCenter()
@@ -103,56 +118,64 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
         // 高德在切换页面或视野尚未稳定时可能读不到中心，沿用最近一次有效视野。
       }
     }
-    const redraw = () => {
+    let frame = 0
+    const draw = () => {
+      frame = 0
       if (runtime !== activeRuntime.current) return
-      const pixels = new Map<Coord, { x: number; y: number }>()
+      const groups: { x: number; y: number; pins: MapPin[] }[] = []
+      const width = box.clientWidth, height = box.clientHeight
       try {
-        for (const { coord } of points) {
-          const pos = map.lngLatToContainer(coord)
-          if (!Number.isFinite(pos.getX()) || !Number.isFinite(pos.getY())) return
-          pixels.set(coord, { x: pos.getX(), y: pos.getY() })
+        // 只安排可视区标签，优先显示屏内地点，边缘留少量预绘空间。
+        const visible = points.map(pin => {
+          const pos = map.lngLatToContainer(pin.coord)
+          const x = pos.getX(), y = pos.getY()
+          return { pin, x, y, edge: Number(x < 50 || x > width - 50 || y < 115 || y > height - 28) }
+        }).filter(({x,y}) => x >= -80 && x <= width + 80 && y >= -40 && y <= height + 40)
+        visible.sort((a,b) => a.edge - b.edge)
+        for (const {pin, x, y} of visible) {
+          const near = groups.find(g => Math.abs(x - g.x) < 156 && Math.abs(y - g.y) < 42)
+          if (near) near.pins.push(pin)
+          else groups.push({ x, y, pins: [pin] })
         }
       } catch {
-        // 等视野恢复后，由高德下一次完成或移动事件重绘标记。
-        return
+        return // 底图尚未就绪，等待 complete。
       }
-      clear()
-      const project = (coord: Coord) => pixels.get(coord)!
-      const gap = map.getZoom() < 15 ? CITY_LABEL_GAP : STREET_LABEL_GAP
-      // 分开聚合已核对与候选点，片区和城市目录保留独立入口。
-      const groups = [
-        ...groupPoints(points.filter((point) => !point.preview), project, gap),
-        ...groupPoints(points.filter((point) => point.preview?.kind === 'candidate'), project, gap),
-        ...points.filter((point) => point.preview?.kind === 'area' || point.preview?.kind === 'city').map((point) => [point]),
-      ]
-      markers = groups.map((group) => makeMarker(sdk, group, () => {
-        onSelect(group.map(pinKey))
-        if (group.length > 1 && map.getZoom() < MAX_GROUP_ZOOM) {
-          const center = group[0].coord
-          map.setZoomAndCenter(Math.min(MAX_GROUP_ZOOM, map.getZoom() + 2), center, true)
-        }
-      }))
-      if (markers.length) map.add(markers.map(({ marker }) => marker))
+      const keep = new Set<string>()
+      const add: ReturnType<typeof makeMarker>[] = []
+      for (const {pins} of groups) {
+        const key = JSON.stringify([pins[0], pins.map(pinKey)])
+        keep.add(key)
+        if (markers.has(key)) continue
+        const marker = makeMarker(sdk, pins, ids => {
+          remember()
+          onSelect(ids)
+          if (ids.length > 1 && map.getZoom() < 18) map.setZoomAndCenter(Math.min(18, map.getZoom()+2), pins[0].coord, true)
+        })
+        markers.set(key, marker)
+        add.push(marker)
+      }
+      const remove = []
+      for (const [key, marker] of markers) {
+        if (keep.has(key)) continue
+        remove.push(marker)
+        markers.delete(key)
+      }
+      if (remove.length) map.remove(remove)
+      if (add.length) map.add(add)
       remember()
     }
-    const saved = session.current.viewport
-    if (saved?.signature === signature) {
-      map.setZoomAndCenter(saved.zoom, saved.center, true)
-    } else if (points.length === 1) {
-      map.setZoomAndCenter(points[0].preview?.kind === 'city' ? CITY_ZOOM : POINT_ZOOM, points[0].coord, true)
-    } else if (points.length > 1) {
-      // 先用真实标记计算适配范围，再按当前像素距离生成聚合标记。
-      const fit = points.map((point) => new sdk.Marker({
-        position: point.coord, content: document.createElement('span'), anchor: 'center',
-      }))
-      map.add(fit)
-      try {
-        map.setFitView(fit, true, PADDING, POINT_ZOOM)
-      } finally {
-        map.remove(fit)
-      }
+    // 高德可能连续发出移动和缩放结束事件，每帧最多更新一次。
+    const redraw = () => { if (!frame) frame = requestAnimationFrame(draw) }
+    if (scope.current !== signature && points.length) {
+      scope.current = signature
+      const saved = session.current.viewport
+      if (saved?.signature === signature) map.setZoomAndCenter(saved.zoom, saved.center, true)
+      else if (overview && points.length > 1) map.setZoomAndCenter(CITY_ZOOM, [120.365, 36.075], true)
+      else fit(map, points, box)
     }
     redraw()
+    const resize = new ResizeObserver(redraw)
+    resize.observe(box)
     map.on('moveend', redraw)
     map.on('zoomend', redraw)
     map.on('complete', redraw)
@@ -162,11 +185,12 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
       map.off('moveend', redraw)
       map.off('zoomend', redraw)
       map.off('complete', redraw)
-      clear()
+      resize.disconnect()
+      cancelAnimationFrame(frame)
     }
     detachOverlay.current = detach
     return detach
-  }, [runtime, points, onSelect, session])
+  }, [runtime, points, onSelect, session, scopeKey, overview])
 
   useEffect(() => {
     if (!runtime || runtime !== activeRuntime.current || !position) return
@@ -214,11 +238,8 @@ export function TravelMap({ points, onSelect, onLocation, position, session, was
       <button type="button" className="button secondary" disabled={locating || !online} onClick={locate}>
         {locating ? '定位中…' : '定位我'}
       </button>
-      <span>{new Set(points.filter((point) => !point.preview).map(({ id }) => id)).size} 个已核对地点</span>
-      {points.some((point) => point.preview) && <span>
-        {points.filter((point) => point.preview?.kind === 'candidate').length} 个候选位置 · {points.filter((point) => point.preview?.kind === 'area').length} 个片区
-        {points.map((point) => point.preview?.kind === 'city' && ` · ${point.preview.placeIds.length} 个待定位地点`)}
-      </span>}
+      <button type="button" className="button secondary" disabled={!points.length}
+        onClick={() => container.current && fit(runtime.map, points, container.current)}>全览</button>
     </div>}
     {locationMessage && <p role="status" className="source-note">{locationMessage}</p>}
   </section>

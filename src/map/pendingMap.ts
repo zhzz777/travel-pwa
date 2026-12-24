@@ -5,7 +5,7 @@ import type { MapPoint } from './placeMap'
 import type { Coord } from './sdkTypes'
 
 export type CandidatePreviews = ReadonlyMap<string, LocationCandidate>
-export type MapPin = MapPoint & { preview?: { kind: 'candidate' | 'area' | 'city'; placeIds: string[]; address?: string } }
+export type MapPin = MapPoint & { category?: Place['category']; preview?: { kind: 'candidate' | 'area' | 'city'; placeIds: string[]; address?: string } }
 
 // 可修改参数：地图默认中心，也用作待定位目录入口的城市级参考点。
 export const QINGDAO_MAP_CENTER: Coord = [120.38, 36.07]

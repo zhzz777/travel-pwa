@@ -297,28 +297,6 @@ svg { flex-shrink: 0; }
 
 .amap-preview { margin-bottom: 8px; background: var(--pale); }
 
-.travel-marker {
-  display: block;
-  min-width: var(--tap);
-  min-height: var(--tap);
-  max-width: 188px;
-  overflow: hidden;
-  padding-inline: 9px;
-  border: 2px solid white;
-  border-radius: 13px;
-  background: var(--blue);
-  color: white;
-  font-size: 13px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px #153a4e55;
-}
-.categories > a { flex-shrink: 0; white-space: nowrap; }
-.travel-marker-group { background: #154255; }
-.travel-marker-candidate { border-color: #a6430a; border-style: dashed; background: #fff5e6; color: #76320c; }
-.travel-marker-area { border-color: #006654; border-radius: 11px; background: #dcf7ed; color: #094d40; }
-.travel-marker-city { padding-inline: 9px; border-color: #485667; border-radius: 10px; background: #f4f7fa; color: #263949; white-space: nowrap; }
 .pending-map-switch { display: flex; align-items: center; gap: 9px; min-height: var(--tap); font-weight: 650; }
 .pending-map-switch input { width: 20px; height: 20px; accent-color: var(--blue); }
 .pending-map-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
@@ -377,3 +355,68 @@ svg { flex-shrink: 0; }
   font-size: 13px;
 }
 .pwa-status .action-row { margin-top: 6px; }
+
+/* 地图独占标签栏上方空间，浮层避开 iPhone 顶部安全区。 */
+.app-shell:has(.explore) { grid-template-rows: minmax(0, 1fr) auto; }
+.app-shell:has(.explore) .app-header { display: none; }
+.app-content:has(.explore) { display: flex; flex-direction: column; padding: 0; }
+.explore { position: relative; flex: 1; min-height: 0; background: var(--pale); }
+.explore .map-with-selection, .explore .article-block, .explore .amap-preview {
+  height: 100%; margin: 0; border-radius: 0;
+}
+.explore-tools { min-width: 0; }
+.explore .explore-tools {
+  position: absolute; z-index: 3;
+  inset: calc(12px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto max(12px, env(safe-area-inset-left));
+}
+.explore-search { display: flex; align-items: center; gap: 8px; }
+.explore-search .search { margin: 0; flex: 1; min-width: 0; }
+.explore-search input { font-size: 16px; }
+.explore .search, .explore .button.secondary, .explore .categories button:not([aria-pressed=true]), .explore .guide-filter {
+  background: white; box-shadow: 0 2px 7px #123b5424;
+}
+.explore .guide-filter { border-radius: 12px; padding-left: 8px; font-size: 13px; flex-wrap: nowrap; }
+.explore .guide-filter span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.explore .categories { scrollbar-width: none; }
+.explore .categories button { min-height: 37px; font-weight: 650; }
+[data-category] { --tone: #086e9c; }
+[data-category=food] { --tone: #d34d1b; }
+[data-category=cafe] { --tone: #895631; }
+[data-category=sight] { --tone: #00836b; }
+[data-category=stay] { --tone: #7353c7; }
+[data-category=shop] { --tone: #bc3471; }
+[data-category=photo] { --tone: #355fc2; }
+[data-category=transit] { --tone: #47596e; }
+[data-category=play] { --tone: #007b90; }
+.categories button[data-category]::before {
+  content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px;
+  background: var(--tone); border-radius: 50%; box-shadow: 0 0 0 1px white;
+}
+.explore .map-status-line { position: absolute; bottom: 32px; right: 12px; display: grid; gap: 6px; }
+.explore .map-status-line button { font-size: 13px; padding: 0 10px; }
+.explore .map-selection { bottom: 18px; }
+.explore .map-empty, .explore .article-block > p, .explore .map-with-selection > p, .explore .reset-review,
+.explore .article-block > button {
+  position: absolute; top: 46%; left: 50%; transform: translateX(-50%); width: max-content;
+  max-width: 85%; padding: 10px; border-radius: 13px; background: white; box-shadow: 0 2px 10px #123b5424;
+}
+.explore .article-block > button { top: 65%; }
+.explore .reset-review { top: auto; bottom: 30px; }
+/* 标签宽度与 TravelMap 的避让范围对应。 */
+.travel-marker {
+  display: flex; width: max-content; max-width: 154px; border: 1px solid #ffffff;
+  border-radius: 14px; background: white; color: #102f43; overflow: hidden;
+  box-shadow: 0 2px 7px #14395242; white-space: nowrap;
+}
+.travel-marker button {
+  display: flex; align-items: center; gap: 5px; min-width: 0; height: 36px; padding: 0 7px 0 4px;
+  background: transparent; color: inherit; border: none; font-size: 13px; font-weight: 700;
+}
+.travel-marker b { background: var(--tone); color: white; padding: 5px 4px; font-size: 11px; border-radius: 9px; }
+.travel-marker span { overflow: hidden; text-overflow: ellipsis; }
+.travel-marker button + button { flex: none; justify-content: center; padding: 0 6px; min-width: 35px; background: #e2f3fc; color: #055e89; }
+.travel-marker-candidate { border: 1px dashed #b85b13; background: #fff7e8; }
+.travel-marker-area { --tone: #126c55; background: #dcf7ed; }
+.travel-marker-city { --tone: #47596e; background: #edf3f7; }
+
+.categories > a { flex-shrink: 0; white-space: nowrap; }
