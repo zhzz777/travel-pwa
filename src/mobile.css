@@ -16,7 +16,7 @@ input[type="search"] { font-size: 16px; }
 .tab-bar a:is(.active,.detail-active) svg { fill: #d7ecff; stroke-width: 2; }
 .tab-bar svg { width: 24px; height: 24px; }
 .app-header { border: 0; background: var(--surface); padding-bottom: 0; }
-.brand-icon { border-radius: 50%; background: linear-gradient(145deg,#23b9ef,#0265cc); }
+.brand-icon { display: block; border-radius: 8px; }
 .app-content { min-height: 0; }
 .entry, .guide-card, .empty-state, .note-card { border: 0; box-shadow: var(--lift); }
 .entry { line-height: 1.45; padding: 15px; font-size: 15px; }

@@ -204,7 +204,7 @@ function AppShell() {
   return <div className="app-shell">
     <header className="app-header">
       <Link className="brand" to={demo ? '/map?demo=1' : '/import'}>
-        <span className="brand-icon"><Icon name="pin" width="20" height="20" /></span>
+        <img className="brand-icon" src={import.meta.env.BASE_URL + 'qingdao-sail.svg'} width="31" height="31" alt="" />
         青岛旅行
       </Link>
       {demo && <Link className="exit-demo" to="/import">退出演示</Link>}

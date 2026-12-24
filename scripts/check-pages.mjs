@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 const BASE_PATH = '/travel-pwa/'
 const root = resolve(process.argv[2] ?? 'dist')
 const publicFiles = new Set([
+  'qingdao-sail.svg', 'qingdao-sail-180.png', 'qingdao-sail-192.png', 'qingdao-sail-512.png',
   'index.html', 'manifest.webmanifest', 'sw.js', 'travel.svg',
   'apple-touch-icon.png', 'pwa-192.png', 'pwa-512.png',
 ])

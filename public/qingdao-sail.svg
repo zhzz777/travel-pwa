@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>青岛旅行 · 扬帆</title>
+  <defs>
+    <linearGradient id="sky" x2=".35" y2="1">
+      <stop stop-color="#064ad1"/>
+      <stop offset=".45" stop-color="#008bea"/>
+      <stop offset="1" stop-color="#54e7f2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".85" cy=".47" r=".66">
+      <stop stop-color="#58eaff" stop-opacity=".67"/>
+      <stop offset="1" stop-color="#00bfff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2=".2" y2="1">
+      <stop stop-color="#fff19b"/>
+      <stop offset=".58" stop-color="#ffbf52"/>
+      <stop offset="1" stop-color="#ff8051"/>
+    </linearGradient>
+    <linearGradient id="sail" x1=".45" y1=".3" x2=".82" y2=".94">
+      <stop stop-color="#fff"/>
+      <stop offset=".75" stop-color="#f5fdff"/>
+      <stop offset="1" stop-color="#c1efff"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1=".3" x2=".93" y2=".68">
+      <stop stop-color="#0050cc"/>
+      <stop offset=".56" stop-color="#0084ea"/>
+      <stop offset="1" stop-color="#02d7df"/>
+    </linearGradient>
+    <linearGradient id="surf" x1=".15" y1=".1" x2=".8" y2=".9">
+      <stop stop-color="#51fff1"/>
+      <stop offset="1" stop-color="#00b5e9"/>
+    </linearGradient>
+    <linearGradient id="deep" x1=".22" y1="0" x2=".6" y2="1">
+      <stop stop-color="#0086e5"/>
+      <stop offset="1" stop-color="#033cbf"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h512v512H0z"/>
+  <path fill="url(#glow)" d="M0 0h512v512H0z"/>
+  <circle cx="382" cy="125" r="45" fill="url(#sun)"/>
+  <path fill="url(#sea)" d="M0 282Q88 256 230 312T512 287V512H0Z"/>
+  <path fill="url(#sail)" d="M265 67Q273 60 271 73Q244 186 263 294Q185 274 102 296Q92 299 98 288Q147 191 265 67Z"/>
+  <path fill="#98dcff" opacity=".45" d="M271 73Q244 186 263 294Q239 273 209 258Q222 164 271 73Z"/>
+  <path fill="url(#sail)" d="M287 118Q288 108 295 117Q369 200 405 301Q408 309 399 306Q349 289 285 294Q270 212 287 118Z"/>
+  <path fill="#fff" d="M80 324Q210 293 322 320Q379 334 434 325Q378 380 279 373Q185 370 80 324Z"/>
+  <path fill="url(#surf)" d="M0 333C154 300 269 480 512 300V512H0Z"/>
+  <path fill="url(#deep)" d="M0 402C170 303 292 521 512 348V512H0Z"/>
+</svg>

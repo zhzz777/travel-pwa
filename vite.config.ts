@@ -28,13 +28,13 @@ export default defineConfig({
         theme_color: THEME_COLOR,
         background_color: THEME_COLOR,
         icons: [
-          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'qingdao-sail-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'qingdao-sail-512.png', sizes: '512x512', type: 'image/png' },
         ],
       },
       workbox: {
         // 只预缓存入口与本项目的构建文件。无运行时缓存，也不接管其他页面。
-        globPatterns: ['index.html', 'assets/*.{js,css,svg,png,woff2}', 'travel.svg', 'pwa-192.png', 'pwa-512.png', 'apple-touch-icon.png'],
+        globPatterns: ['index.html', 'assets/*.{js,css,svg,png,woff2}', 'qingdao-sail.svg', 'qingdao-sail-192.png', 'qingdao-sail-512.png', 'qingdao-sail-180.png'],
         navigateFallback: 'index.html',
         navigateFallbackAllowlist: [navigationScope],
         cleanupOutdatedCaches: true,
