@@ -217,7 +217,7 @@ function AppShell() {
         <Route path="/" element={library || storageUnavailable
           ? <Navigate to={library?.active ? '/map' : '/import'} replace />
           : <p role="status">正在读取本地攻略…</p>} />
-        <Route path="/import" element={<ImportPage library={library} progress={progress} cloud={cloud} onImport={async file => { if (await startImport(file) && cloud.linked) cloud.disconnect() }}
+        <Route path="/import" element={<ImportPage library={library} progress={progress} cloud={cloud} onImport={async file => { if (await startImport(file)) cloud.pause() }}
           error={importError ?? (storageUnavailable ? '无法读取本地存储。请检查浏览器设置。' : null)} />} />
         <Route path="/map" element={!demo && library?.active
           ? (catalog ? <PlacesPage library={library} catalog={catalog} user={userPlaces} session={mapSession} wasOpened={mapOpened} onOpen={() => setMapOpened(true)}

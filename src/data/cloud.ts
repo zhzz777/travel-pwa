@@ -1,24 +1,22 @@
 import { MAX_PACK_BYTES } from './schema'
 
-// 只允许把设备凭据发送给固定的私有攻略服务，禁止跟随跳转。
+// 公开只读地址，下载时不发送 Cookie 或旧设备令牌。
 const endpoint = 'https://travel-library.king132050.workers.dev'
-export class AccessDenied extends Error {}
 
-export async function request(path: string, credential: string, method = 'GET') {
+
+async function request(path: string) {
   const response = await fetch(endpoint + path, {
-    method, headers: { Authorization: 'Bearer ' + credential },
     cache: 'no-store', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer',
     signal: AbortSignal.timeout(120_000),
   })
-  if (response.status === 401 || response.status === 403) throw new AccessDenied()
   if (!response.ok) throw new Error('服务暂时不可用')
   return response
 }
 
 export type Manifest = { version: string; size: number }
 
-export async function checkVersion(token: string): Promise<Manifest> {
-  const data = await (await request('/version', token)).json()
+export async function checkVersion(): Promise<Manifest> {
+  const data = await (await request('/version')).json()
   if (typeof data?.version !== 'string' || !/^[a-f0-9]{64}$/.test(data.version) ||
       !Number.isSafeInteger(data.size) || data.size < 1 || data.size > MAX_PACK_BYTES) {
     throw new Error('云端版本信息无效')
@@ -26,8 +24,8 @@ export async function checkVersion(token: string): Promise<Manifest> {
   return data
 }
 
-export async function downloadPack(token: string, version: Manifest, progress: (percent: number) => void) {
-  const response = await request('/pack/' + version.version, token)
+export async function downloadPack(version: Manifest, progress: (percent: number) => void) {
+  const response = await request('/pack/' + version.version)
   const reader = response.body?.getReader()
   if (!reader) throw new Error('下载失败')
   const bytes = new Uint8Array(version.size)
@@ -48,5 +46,5 @@ export async function downloadPack(token: string, version: Manifest, progress: (
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
   const hex = Array.from(hash, n => n.toString(16).padStart(2, '0')).join('')
   if (hex !== version.version) throw new Error('攻略校验失败')
-  return new File([bytes], 'cloud.private.json', { type: 'application/json' })
+  return new File([bytes], 'qingdao.json', { type: 'application/json' })
 }

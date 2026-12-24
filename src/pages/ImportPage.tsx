@@ -28,29 +28,15 @@ export function ImportPage({ cloud, library, progress, error, onImport }: {
       <h1 id="import-title">我的青岛攻略</h1>
       <p>把收藏的景点、咖啡和行程放在一起，出门时随手翻看。</p>
       {library?.active && <LibraryStatusCard library={library} />}
-      <section className="sync-card" aria-label="私人攻略同步">
-        <h2><Icon name="lock" width="18" />私人攻略同步</h2>
-        {cloud.linked ? <>
-          <p>已配对，联网打开时自动检查新版本。</p>
-          <div className="action-row">
-            <button className="button primary" disabled={busy} onClick={() => cloud.sync()}>检查更新</button>
-            <button className="button secondary" disabled={busy} onClick={cloud.disconnect}>关闭本机同步</button>
-          </div>
-        </> : <form onSubmit={event => {
-          event.preventDefault()
-          const form = event.currentTarget
-          const code = String(new FormData(form).get('code')).trim().replace(/[\s-]/g, '').toLowerCase()
-          form.reset()
-          void cloud.sync(code)
-        }}>
-          <p>在电脑上双击「生成手机配对码」，输入或粘贴配对码即可自动下载。收藏、备注和行程只保留在本机。</p>
-          <input name="code" type="password" autoComplete="one-time-code" placeholder="一次性配对码"
-            aria-label="一次性配对码" required maxLength={64} disabled={busy} />
-          <button className="button primary" disabled={busy}>配对并下载攻略</button>
-        </form>}
-        <p role="status">{cloud.status}</p>
+      <section className="sync-card" aria-label="公开攻略">
+        <h2><Icon name="book" width="18" />青岛公开攻略</h2>
+        <p>{library?.active ? '收藏、备注和行程只保存在当前设备。' : '首次打开会自动下载约 35 MB，保存后可离线浏览图文。'}</p>
+        <p role="status">{cloud.status || (!navigator.onLine ? '当前离线，请联网后重试。' : '')}</p>
+        {!busy && <button type="button" className="button primary" onClick={cloud.refresh}>
+          {!cloud.automatic ? '恢复公开同步' : library?.active ? '检查更新' : '重新下载'}
+        </button>}
       </section>
-      {cloud.linked && <p>手动导入成功后将关闭本机自动同步。</p>}
+      {library?.active && cloud.automatic && <p>手动导入其他攻略会暂停自动更新。</p>}
       <label className="import-file">
         <span className="tile-icon"><Icon name="upload" /></span>
         <span><strong>{library?.active ? '选择新版攻略文件' : '选择攻略文件'}</strong><small>JSON · 从「文件」中选取</small></span>
