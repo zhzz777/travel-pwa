@@ -5,7 +5,10 @@ import type { MapPoint } from './placeMap'
 import type { Coord } from './sdkTypes'
 
 export type CandidatePreviews = ReadonlyMap<string, LocationCandidate>
-export type MapPin = MapPoint & { preview?: { kind: 'candidate' | 'area'; placeIds: string[]; address?: string } }
+export type MapPin = MapPoint & { preview?: { kind: 'candidate' | 'area' | 'city'; placeIds: string[]; address?: string } }
+
+// 可修改参数：地图默认中心，也用作待定位目录入口的城市级参考点。
+export const QINGDAO_MAP_CENTER: Coord = [120.38, 36.07]
 
 // 可修改参数：公共片区参考点（GCJ-02）。坐标取自 OpenStreetMap 公共地标并转换。
 // 片区匹配仅使用地点名称和地址，避免把同一攻略里的其他地名当成此地点的位置。
@@ -55,6 +58,11 @@ export function pendingMap(places: Place[], candidates: CandidatePreviews) {
   for (const { name, coord } of areas) {
     const placeIds = grouped.get(name)
     if (placeIds) pins.push({ id: name, name, coord, preview: { kind: 'area', placeIds } })
+  }
+  if (unlocated.length) {
+    // 目录入口共用一个位置，原地点仍没有坐标，不能用于导航。
+    pins.push({ id: 'qingdao', name: '青岛 · 待定位', coord: QINGDAO_MAP_CENTER,
+      preview: { kind: 'city', placeIds: unlocated.map(({ id }) => id) } })
   }
   return { pins, unlocated }
 }

@@ -69,7 +69,7 @@ function AppShell() {
   const content = useRef<HTMLElement>(null)
   const mapSession = useRef<MapSession>({})
   const [mapOpened, setMapOpened] = useState(false)
-  const [showPending, setShowPending] = useState(false)
+  const [showPending, setShowPending] = useState(true)
   const [candidateSession, setCandidateSession] = useState<{ batchId: string; places: CandidatePreviews }>()
   const scrollPositions = useRef(new Map<string, number>())
   const routeKey = location.key

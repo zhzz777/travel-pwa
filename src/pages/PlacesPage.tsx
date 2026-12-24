@@ -110,6 +110,7 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
         <span><b className="legend-verified" aria-hidden="true">●</b> 已核对</span>
         <span><b className="legend-candidate" aria-hidden="true">○</b> 候选位置</span>
         <span><b className="legend-area" aria-hidden="true">▣</b> 片区参考</span>
+        <span><b className="legend-city" aria-hidden="true">▪</b> 待定位目录</span>
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">片区参考点 © OpenStreetMap</a>
       </div>}
       <TravelMap points={pins} onSelect={setSelection} position={position} onLocation={setPosition}
@@ -119,13 +120,14 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
           <h2>{selected.length > 1 ? '相邻地点' : first.preview?.kind === 'area' ? `${first.name}片区` : first.name}</h2>
           <button className="button secondary" onClick={() => setSelection([])}>收起地点卡</button>
         </div>
-        {first.preview && <p className="source-note">{first.preview.kind === 'area'
-          ? '片区参考点，列表内地点的具体位置待核对。' : '候选位置，核对后可导航。'}</p>}
+        {first.preview && <p className="source-note">{first.preview.kind === 'city'
+          ? '列表内地点只确认在青岛。选一个地点查看照片、攻略或搜索位置。'
+          : first.preview.kind === 'area' ? '片区参考点，列表内地点的具体位置待核对。' : '候选位置，核对后可导航。'}</p>}
         <ul className="place-list">{selected.flatMap((point) => (point.preview?.placeIds ?? [point.id]).map((id) => {
           const place = catalog.placeById.get(id)
           return place && <li key={id}>
             <ArticleLink to={'/place/' + encodeURIComponent(id)}
-              title={selected.length > 1 || point.preview?.kind === 'area' ? place.name : '查看地点详情'}
+              title={selected.length > 1 || point.preview?.kind === 'area' || point.preview?.kind === 'city' ? place.name : '查看地点详情'}
               subtitle={[point.preview?.address ?? place.address, position && !point.preview ? '直线距离约 ' + straightDistance(position, point.coord) : '']
                 .filter(Boolean).join(' · ')} />
           </li>

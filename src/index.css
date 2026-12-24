@@ -312,12 +312,14 @@ svg { flex-shrink: 0; }
 .travel-marker-group { background: #154255; }
 .travel-marker-candidate { border-color: #a6430a; border-style: dashed; background: #fff5e6; color: #76320c; }
 .travel-marker-area { border-color: #006654; border-radius: 11px; background: #dcf7ed; color: #094d40; }
+.travel-marker-city { padding-inline: 9px; border-color: #485667; border-radius: 10px; background: #f4f7fa; color: #263949; white-space: nowrap; }
 .pending-map-switch { display: flex; align-items: center; gap: 9px; min-height: var(--tap); font-weight: 650; }
 .pending-map-switch input { width: 20px; height: 20px; accent-color: var(--blue); }
 .pending-map-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
 .legend-verified { color: var(--blue); }
 .legend-candidate { color: #a6430a; }
 .legend-area { color: #006654; }
+.legend-city { color: #485667; }
 .map-status-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; }
 .map-selection { position: relative; background: white; border: 1px solid var(--line); border-radius: 16px; padding: 10px; }
 .map-selection h2 { margin-bottom: 0; }

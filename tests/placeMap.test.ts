@@ -63,9 +63,14 @@ it('候选预览覆盖同一地点的片区参考，片区会保留所有匹配�
   expect(pinKey(result.pins[0])).not.toEqual(pinKey({ ...result.pins[0], preview: undefined }))
 })
 
-it('冲突片区、仅见于攻略正文的地名和越界候选都留在待定位列表', () => {
+it('冲突片区、仅见于攻略正文的地名和越界候选共用城市目录入口', () => {
   const places: Place[] = [{ ...pending, name: '台东测试店', address: '李村测试街' },
     { ...pending, id: 'summary', summary: '可从信号山出发' }]
   const invalid: LocationCandidate = { coord: [0, 0], address: '越界候选', poiName: '候选店' }
-  expect(pendingMap(places, new Map([[pending.id, invalid]]))).toEqual({ pins: [], unlocated: places })
+  const result = pendingMap(places, new Map([[pending.id, invalid]]))
+  expect(result.unlocated).toEqual(places)
+  expect(result.pins).toHaveLength(1)
+  expect(result.pins[0].preview).toEqual({ kind: 'city', placeIds: [pending.id, 'summary'] })
+  expect(getMapPoints(places)).toEqual([])
+  expect(navigationLinks(places[0])).toBeNull()
 })
