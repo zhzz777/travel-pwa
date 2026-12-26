@@ -110,7 +110,8 @@ export function PlacePage({ sheet, catalog, user, previews, onPreview }: {
     return guide ? [guide] : []
   })
   // 地点没有单独的配图时，先展示已关联攻略的本地照片，并注明来源。
-  const photoIds = place.photoIds.length ? place.photoIds : [...new Set(guides.flatMap((guide) => guide.photoIds))]
+  const option = catalog.trip?.places.find(item => item.id === place.id)
+  const photoIds = option ? option.photos : place.photoIds.length ? place.photoIds : [...new Set(guides.flatMap((guide) => guide.photoIds))]
   return <section className="article-page place-detail">
     {!sheet && <BackButton to="/map" />}
     <h1>{displayedPlace.name}</h1>
@@ -120,7 +121,9 @@ export function PlacePage({ sheet, catalog, user, previews, onPreview }: {
         onClick={() => setParams({ branch: label }, { replace: true, state })}>{label}</button>)}
     </div>}
     {place.status === 'pending' && place.address && !previews.has(place.id) && <p className="place-meta">地址线索：{place.address}</p>}
-    {!place.photoIds.length && photoIds.length > 0 && <p className="source-note">以下照片来自相关攻略。</p>}
+    {catalog.ownPhotos.has(place.id) && <PhotoGallery batchId="personal" key={catalog.ownPhotos.get(place.id)?.join()} photoIds={catalog.ownPhotos.get(place.id)!} />}
+    {option?.context && <p className="source-note">照片参考 · {option.context}</p>}
+    {!option && !place.photoIds.length && photoIds.length > 0 && <p className="source-note">以下照片来自相关攻略。</p>}
     <PhotoGallery key={catalog.batchId + place.id} batchId={catalog.batchId} photoIds={photoIds} />
     {guides.length > 0 && <section className="article-block place-guide-links"><h2>相关攻略</h2>
       <ul className="place-list">{guides.map((guide) =>

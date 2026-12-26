@@ -1,3 +1,4 @@
+import { TripImport, TripPlanner } from '../components/TripPlanner'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArticleLink } from '../components/CatalogControls'
@@ -82,11 +83,13 @@ export function UserPlacesPage({ mode, catalog, user }: {
 }) {
   const [status, setStatus] = useState<'all' | SavedPlace['status']>('all')
   const [today] = useState(localDay)
+  const [allDays,setAllDays] = useState(false)
   const isPlan = mode === 'plan'
   const notes = new Map(user?.notes.map((note) => [note.placeId, note.text]))
   const saved = user?.saved.filter((entry) => status === 'all' || entry.status === status) ?? []
   const days = new Map<string, PlanEntry[]>()
   for (const entry of user?.plans ?? []) {
+    if (entry.tentative) continue
     const day = days.get(entry.date) ?? []
     day.push(entry)
     days.set(entry.date, day)
@@ -98,7 +101,12 @@ export function UserPlacesPage({ mode, catalog, user }: {
       <Link to="/backup" state={{ fromPage: true }} className="button secondary">备份与恢复</Link>
     </div>
     {!catalog && <p className="source-note">导入攻略包后可以匹配个人记录中的地点。 <Link to="/import">前往导入</Link></p>}
-    {isPlan ? <>
+    {isPlan && catalog && <>
+      {catalog.trip && user && <TripPlanner key={JSON.stringify(catalog.trip.days)} trip={catalog.trip} user={user} catalog={catalog}/>}
+      <TripImport loaded={!!catalog.trip}/>
+      {catalog.trip && <button className="button secondary" onClick={()=>setAllDays(!allDays)}>{allDays ? "收起全部日期" : "查看全部日期"}</button>}
+    </>}
+    {isPlan ? (!catalog?.trip || allDays) && <>
       {days.has(today) && catalog && <Link className="button primary"
         to={'/map?' + new URLSearchParams({ day: today })} state={{ fromPage: true }}>今日地图</Link>}
       {days.size ? [...days.keys()].sort().map((date) => {

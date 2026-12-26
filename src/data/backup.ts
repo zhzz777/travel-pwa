@@ -1,3 +1,4 @@
+import { timing } from './trip'
 import { z } from 'zod'
 import { CITY_ID, db } from './db'
 import type { PlaceReference, PlanEntry } from './db'
@@ -16,7 +17,7 @@ const backupSchema = z.strictObject({
   saved: z.array(z.strictObject({ ...reference, status: z.enum(['saved', 'visited']) })),
   notes: z.array(z.strictObject({ ...reference, text: z.string().max(NOTE_LIMIT) })),
   plans: z.array(z.strictObject({
-    ...reference, id: identifier, date: z.iso.date(), order: z.number().int().nonnegative(),
+    ...reference, ...timing, id: identifier, date: z.iso.date(), order: z.number().int().nonnegative(),
   })),
   locationOverrides: locationOverridesSchema,
 })
@@ -87,12 +88,16 @@ function placeConflicts<K extends PlaceRecordKind>(kind: K, local: PersonalRows[
     .map((row) => ({ kind, key: row.placeId }))
 }
 
+function planSignature(row: PlanEntry) {
+  return [row.placeId, row.time, row.minutes, !!row.tentative, !!row.skipped, !!row.visited]
+}
+
 function summarize(local: PersonalRows, backup: UserBackup): BackupConflict[] {
   const days = plansByDay(local.plans)
   const planConflicts: BackupConflict[] = []
   for (const [date, incoming] of plansByDay(backup.plans)) {
     const previous = days.get(date)
-    if (previous && JSON.stringify(previous.map((row) => row.placeId)) !== JSON.stringify(incoming.map((row) => row.placeId))) {
+    if (previous && JSON.stringify(previous.map(planSignature)) !== JSON.stringify(incoming.map(planSignature))) {
       planConflicts.push({ kind: 'plans', key: date })
     }
   }

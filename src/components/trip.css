@@ -1,0 +1,392 @@
+.trip-import,
+.trip-route,
+.trip-card {
+  background: white;
+  border-radius: 18px;
+  box-shadow: var(--lift);
+  padding: 14px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.trip-import summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 7px 0;
+}
+.trip-import input {
+  max-width: 100%;
+  margin: 12px 0;
+}
+.trip-title,
+.trip-meta,
+.trip-days,
+.trip-tabs,
+.trip-actions,
+.trip-dock,
+.trip form,
+.trip-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.trip-title {
+  margin: 18px 0 8px;
+}
+.trip-title span {
+  font-size: 13px;
+  color: #a04e1a;
+}
+.trip button,
+.trip-tools a {
+  min-height: 42px;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+}
+.trip-sticky {
+  position: sticky;
+  top: -18px;
+  background: var(--surface);
+  padding: 8px 0;
+  z-index: 2;
+}
+.trip-days {
+  background: #e2ebf2;
+  padding: 4px;
+  border-radius: 15px;
+  overflow: auto;
+}
+.trip-days button,
+.trip-tabs button {
+  flex: 1 0 auto;
+  padding: 0 4px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.trip-days small {
+  margin-left: 5px;
+  font-weight: normal;
+}
+.trip-days button[aria-pressed='true'] {
+  background: white;
+  color: #006299;
+  box-shadow: var(--lift);
+  border-radius: 12px;
+}
+.trip-tabs button[aria-pressed='true'] {
+  color: var(--blue);
+  box-shadow: inset 0 -3px var(--blue);
+}
+.trip .categories {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+.trip .categories button {
+  background: white;
+  padding: 0 14px;
+  min-height: 38px;
+}
+.trip .categories button[aria-pressed='true'],
+.trip-actions button:first-child,
+.trip button.primary {
+  background: #006da3;
+  color: white;
+}
+.trip-meta {
+  font-weight: 650;
+  min-height: 38px;
+}
+.trip input {
+  background: white;
+  border: 1px solid #dae4ee;
+  padding: 9px;
+  border-radius: 10px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 16px;
+}
+.trip input[type='search'] {
+  width: 100%;
+  margin: 6px 0 12px;
+}
+.trip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.trip-grid.comparing {
+  grid-template-columns: repeat(3, minmax(145px, 1fr));
+  overflow-x: auto;
+}
+.trip-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+.trip .trip-info {
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.trip-info > :not(.trip-cover) {
+  padding: 2px 10px;
+}
+.trip-info strong {
+  font-size: 16px;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+.trip-info small,
+.trip-route small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.trip-info p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.trip-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.45;
+  display: grid;
+  place-items: center;
+  background: #dcecf1;
+  color: #437289;
+}
+.trip-cover[data-category='food'] {
+  background: #f6e9d9;
+  color: #9c5835;
+}
+.trip-cover[data-category='shop'] {
+  background: #e7e2f3;
+  color: #755591;
+}
+.trip-cover .local-photo,
+.trip-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  margin: 0;
+}
+.trip-cover figcaption {
+  display: none;
+}
+.trip-cover small,
+.trip button.trip-compare {
+  position: absolute;
+  top: 6px;
+  border-radius: 12px;
+  padding: 4px 7px;
+  font-size: 12px;
+  background: #fffffff0;
+  color: #19384b;
+}
+.trip-cover small {
+  left: 6px;
+}
+.trip button.trip-compare {
+  right: 6px;
+  min-height: 30px;
+}
+.trip-actions {
+  padding: 8px;
+}
+.trip-actions button {
+  background: var(--surface);
+  border-radius: 12px;
+  flex: 1 0 auto;
+  padding: 0 5px;
+  font-size: 13px;
+}
+.trip-actions button[aria-pressed='true'],
+.trip button.trip-compare[aria-pressed='true'] {
+  background: #116e5d;
+  color: white;
+}
+.trip-route h2 {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.trip-route .trip-stop {
+  text-align: left;
+  display: block;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+}
+.trip-stop time {
+  margin-right: 12px;
+  color: var(--blue);
+}
+.trip-route button.primary {
+  width: 100%;
+  margin-top: 10px;
+}
+.trip form {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.trip input[type='time'] {
+  width: 45%;
+}
+.trip input[type='number'] {
+  width: 24%;
+}
+.trip form button {
+  flex: none;
+}
+.trip-tools {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.trip-tools a,
+.trip-tools button,
+.trip form button,
+.trip-meta button,
+.trip-dock button {
+  color: var(--blue);
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+}
+.trip-dock {
+  position: sticky;
+  bottom: -24px;
+  margin: 12px -10px 0;
+  padding: 6px 12px;
+  flex-wrap: wrap;
+  background: white;
+  border-radius: 18px;
+  box-shadow: var(--float);
+}
+.trip-dock div {
+  width: 100%;
+  font-size: 13px;
+}
+.trip-dock a {
+  font-weight: 650;
+  font-size: 14px;
+}
+.trip-warn {
+  color: #a04e1a;
+}
+.trip-detail .sheet-bar strong {
+  display: block;
+  padding: 14px 20px;
+}
+.trip-detail .trip-actions {
+  margin-top: auto;
+  padding: 10px 16px calc(12px + var(--bottom));
+}
+.trip-detail p {
+  margin: 10px 0;
+}
+@media (max-width: 360px) {
+  .trip-days small {
+    display: block;
+  }
+  .trip-grid {
+    gap: 6px;
+  }
+  .trip-actions {
+    gap: 3px;
+    padding: 5px;
+  }
+}
+.trip-cover .trip-online,
+.merchant-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.merchant-thumb {
+  background-size: 475% auto;
+  aspect-ratio: 1;
+  inset: 50% auto auto 0;
+  transform: translateY(-50%);
+  height: auto;
+  background-repeat: no-repeat;
+}
+.trip-online:not([src]) {
+  display: none;
+}
+.trip-detail .trip-online {
+  width: 100%;
+  border-radius: 16px;
+}
+.trip-mini {
+  width: 54px;
+  height: 54px;
+  position: relative;
+  float: right;
+  overflow: hidden;
+  border-radius: 10px;
+  margin: 0 0 8px 8px;
+}
+.trip-mini .local-photo,
+.trip-mini img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.trip-route form {
+  clear: both;
+}
+.trip-strip {
+  display: flex;
+  gap: 4px;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.trip-strip button {
+  position: relative;
+  overflow: hidden;
+  height: 106px;
+  flex: 1;
+}
+.trip-strip .local-photo,
+.trip-strip img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  border-radius: 0;
+}
+.trip-strip figcaption,
+.trip-mini figcaption {
+  display: none;
+}
+.trip-grip {
+  touch-action: none;
+  float: left;
+  width: 40px;
+  margin: -8px 4px 0 -10px;
+  cursor: grab;
+  color: var(--muted);
+}
+.trip-grip:active {
+  z-index: 3;
+  position: relative;
+  background: var(--pale);
+  border-radius: 12px;
+}
+.trip-mini .merchant-thumb {
+  min-height: 54px;
+}

@@ -1,3 +1,5 @@
+import newYear from './newYear.json'
+import type { Trip } from './trip'
 import Dexie from 'dexie'
 import type { EntityTable, Table } from 'dexie'
 import type { Guide, Place, Route, Section, StoredImage } from './schema'
@@ -13,7 +15,7 @@ export type ActiveBatch = {
   firstPhotoId?: string
 }
 export type PlaceReference = { cityId: typeof CITY_ID; placeId: string }
-export type PlanEntry = PlaceReference & { id: string; date: string; order: number }
+export type PlanEntry = PlaceReference & { id: string; date: string; order: number; time?: string; minutes?: number; tentative?: boolean; skipped?: boolean; visited?: boolean }
 export type SavedPlace = PlaceReference & { status: 'saved' | 'visited' }
 export type PlaceNote = PlaceReference & { text: string }
 
@@ -29,6 +31,8 @@ export type LocationOverride = PlaceReference & {
 }
 
 export class TravelDatabase extends Dexie {
+  declare personalPhotos: EntityTable<{id:string; placeId:string; blob:Blob; caption:string}, 'id'>
+  declare trips: EntityTable<Trip, 'cityId'>
   declare guides: Table<BatchRow<Guide>, [string, string]>
   declare sections: Table<BatchRow<Section & { order: number }>, [string, number]>
   declare photos: Table<BatchRow<StoredImage>, [string, string]>
@@ -56,14 +60,25 @@ export class TravelDatabase extends Dexie {
     })
     // 独立于攻略批次，升级数据库时保留旧资料和收藏。
     this.version(2).stores({ locationOverrides: '[cityId+placeId], cityId' })
+    this.version(3).stores({ trips: 'cityId' })
+    this.version(4).stores({ personalPhotos: 'id, [placeId+id]' })
   }
 }
 
 export const db = new TravelDatabase()
 
+// 优先使用本机模板。用已有攻略的地点标识识别青岛资料，旧安装升级时无需重新导入。
+export async function currentTrip(database: TravelDatabase, batchId: string) {
+  const local = await database.trips.get(CITY_ID)
+  if (local) return local
+  const anchor = newYear.places.find(place => place.name === '海之恋公园')!
+  const place = await database.places.get([batchId, anchor.id])
+  return place?.name === anchor.name ? newYear as Trip : undefined
+}
+
 export async function getLibraryStatus(database = db) {
   const { meta, places, saved, notes, plans } = database
-  return database.transaction('r', [meta, places, saved, notes, plans], async () => {
+  return database.transaction('r', [meta, places, saved, notes, plans, database.trips], async () => {
     const active = await meta.get(CITY_ID)
     if (!active) return { active: null, missingPlaces: 0 }
     const references = await Promise.all([saved, notes, plans].map((table) =>
@@ -71,6 +86,7 @@ export async function getLibraryStatus(database = db) {
     ))
     const referencedIds = new Set(references.flat().map((row) => row.placeId))
     const keys = await places.where('batchId').equals(active.batchId).primaryKeys()
+    for (const place of (await currentTrip(database, active.batchId))?.places ?? []) referencedIds.delete(place.id)
     for (const [, id] of keys) referencedIds.delete(id)
     return { active, missingPlaces: referencedIds.size }
   })

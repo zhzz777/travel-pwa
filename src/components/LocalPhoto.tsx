@@ -8,7 +8,8 @@ export function LocalPhoto({ batchId, photoId, onOpen }: { batchId: string; phot
   useEffect(() => {
     let cancelled = false
     let url: string | undefined
-    db.photos.get([batchId, photoId]).then((row) => {
+    const read = batchId === 'personal' ? db.personalPhotos.get(photoId) : db.photos.get([batchId, photoId])
+    read.then((row) => {
       if (cancelled) return
       if (!row) {
         setUnavailable(true)

@@ -1,4 +1,4 @@
-import { CITY_ID, db } from './db'
+import { CITY_ID, db, currentTrip } from './db'
 import type { LocatedBranch, LocationOverride } from './db'
 import { qingdaoCoord } from './schema'
 import type { Place } from './schema'
@@ -32,10 +32,11 @@ export async function confirmLocation(place: Pick<Place, 'id' | 'name'>, candida
   const address = candidate.address.trim()
   if (!coord.success || !poiName || !address) throw new Error('候选地点缺少有效的青岛坐标或描述。')
   const { meta, places, locationOverrides } = database
-  await database.transaction('rw', [meta, places, locationOverrides], async () => {
+  await database.transaction('rw', [meta, places, locationOverrides, database.trips], async () => {
     // 确认前读取最新批次，防止核对页面打开时另一标签页换包。
     const active = await meta.get(CITY_ID)
-    const current = active && await places.get([active.batchId, place.id])
+    const current = active && (await places.get([active.batchId, place.id]) ??
+      (await currentTrip(database, active.batchId))?.places.find(p => p.id === place.id))
     if (!current || current.name !== place.name) throw new Error('攻略内容已更新，请返回地点列表后重新核对。')
     const date = new Date()
     const checkedAt = [date.getFullYear(), date.getMonth() + 1, date.getDate()]

@@ -1,0 +1,1325 @@
+{
+  "cityId": "qingdao",
+  "version": 1,
+  "title": "青岛 · 元旦三天两晚",
+  "places": [
+    {
+      "id": "qd-88d00599958973c8",
+      "name": "心萍啤酒屋南京路店",
+      "area": "南京路",
+      "category": "food",
+      "summary": "原浆配辣炒蛤蜊。尽量 17:30 到，先问等位和能否直接点海鲜。",
+      "minutes": 60,
+      "photos": []
+    },
+    {
+      "id": "qd-a6e1e2a9df8dab24",
+      "name": "大刚啤酒屋",
+      "area": "海泊河",
+      "category": "food",
+      "summary": "先问能否自带海鲜、每种做法的加工费，再逛早市。",
+      "minutes": 60,
+      "photos": []
+    },
+    {
+      "id": "qd-6892e3794e0094db",
+      "name": "东和升啤酒屋",
+      "area": "宁夏路大润发",
+      "category": "food",
+      "summary": "辣炒鸡、烧八爪鱼、卤味和鲜啤。参考人均 ¥66，先核对门店。",
+      "minutes": 60,
+      "photos": [],
+      "source": "https://uri.amap.com/search?city=370200&keyword=%E4%B8%9C%E5%92%8C%E5%8D%87%E5%95%A4%E9%85%92%E5%B1%8B"
+    },
+    {
+      "id": "qd-shitou",
+      "name": "石头啤酒屋",
+      "area": "四方路",
+      "category": "food",
+      "summary": "1 号，油泼海鲜配鲜啤。参考人均 ¥80，等位和上菜可能较慢。",
+      "minutes": 60,
+      "photos": [
+        "6abb2eb6000000001803afa1/01.webp",
+        "6abb2eb6000000001803afa1/04.webp"
+      ],
+      "source": "https://uri.amap.com/search?city=370200&keyword=%E7%9F%B3%E5%A4%B4%E5%95%A4%E9%85%92%E5%B1%8B"
+    },
+    {
+      "id": "qd-958bfc68912f4b8f",
+      "name": "肥三土菜馆",
+      "area": "五四广场",
+      "category": "food",
+      "summary": "东海西路 35 号，风味茄子配肉菜米饭。",
+      "minutes": 60,
+      "photos": []
+    },
+    {
+      "id": "qd-9076d0ef2c11dbe4",
+      "name": "龙福祥家常菜馆",
+      "area": "老城",
+      "category": "food",
+      "summary": "庄户豆腐、里脊两吃、排骨冬瓜汤。店小，门牌有不同记录，先致电确认。",
+      "minutes": 60,
+      "photos": []
+    },
+    {
+      "id": "qd-fc52e0e5bb9d6b8b",
+      "name": "波螺油子银座店",
+      "area": "市南银座",
+      "category": "food",
+      "summary": "八鲜捞水蛋和海鲜锅贴，想吃海肠捞饭可以加一份。",
+      "minutes": 60,
+      "photos": [
+        "6af3d5f300000000090236fe/09.webp"
+      ]
+    },
+    {
+      "id": "qd-b2488424c093a13f",
+      "name": "二楼烧烤（李村）",
+      "area": "李村",
+      "category": "food",
+      "summary": "大片肉、鱿鱼，配北山馒头店的手抓饼。离海边较远，先确认店址。",
+      "minutes": 60,
+      "photos": []
+    },
+    {
+      "id": "qd-6cf530d71fb559ad",
+      "name": "大崂路烧烤",
+      "area": "李村",
+      "category": "food",
+      "summary": "李村烧烤备选，适合专程来吃肉串。",
+      "minutes": 60,
+      "photos": []
+    },
+    {
+      "id": "qd-55a9309c85f8a382",
+      "name": "小野牛烧烤",
+      "area": "李村",
+      "category": "food",
+      "summary": "李村的烧烤备选，出发前查分店。",
+      "minutes": 60,
+      "photos": []
+    },
+    {
+      "id": "qd-9bec56dfe53e22f7",
+      "name": "三盛楼（李沧沧口）",
+      "area": "沧口",
+      "category": "food",
+      "summary": "青岛北站返程时间充裕时吃锅贴或包子。",
+      "minutes": 60,
+      "photos": []
+    },
+    {
+      "id": "qd-4b39c7eb9038b28f",
+      "name": "鱼丽面馆",
+      "area": "市区",
+      "category": "food",
+      "summary": "小黄鱼面，适合想早点去喝一杯的晚上。",
+      "minutes": 60,
+      "photos": [
+        "6b0026eb000000001603fb9c/07.webp"
+      ]
+    },
+    {
+      "id": "trip-双合园·湛山店",
+      "name": "双合园·湛山店",
+      "area": "延安三路",
+      "category": "food",
+      "summary": "109 号，点大排、风味茄子和鲅鱼水饺，可问小份。",
+      "minutes": 60,
+      "photos": [],
+      "source": "https://www.amap.com/place/B0I37SRBOE"
+    },
+    {
+      "id": "trip-双合园·大尧三路店",
+      "name": "双合园·大尧三路店",
+      "area": "市南",
+      "category": "food",
+      "summary": "大尧三路 19 号甲，海肠捞饭、酸辣笔管配蔬菜。",
+      "minutes": 60,
+      "photos": []
+    },
+    {
+      "id": "trip-众品老方子锅贴甜沫·栈桥店",
+      "name": "众品老方子锅贴甜沫·栈桥店",
+      "area": "青岛站",
+      "category": "food",
+      "summary": "地铁 G 口旁，大虾或墨鱼锅贴配甜沫。",
+      "minutes": 60,
+      "photos": [],
+      "source": "https://www.amap.com/place/B0LRVXLGJ2"
+    },
+    {
+      "id": "trip-众品老方子锅贴甜沫·青岛旗舰店",
+      "name": "众品老方子锅贴甜沫·青岛旗舰店",
+      "area": "芝泉路",
+      "category": "food",
+      "summary": "延安三路 111 乙-1，锅贴甜沫，适合返程早餐。",
+      "minutes": 60,
+      "photos": []
+    },
+    {
+      "id": "trip-海燕私房菜馆",
+      "name": "海燕私房菜馆",
+      "area": "中山路",
+      "category": "food",
+      "summary": "保定路 10 号，香辣鱿鱼、油泼扇贝、酸辣土豆丝。参考人均 ¥80。",
+      "minutes": 60,
+      "photos": [],
+      "source": "https://www.amap.com/place/B0FFL2JE1E"
+    },
+    {
+      "id": "trip-啾啾 JIUJIU bistro",
+      "name": "啾啾 JIUJIU bistro",
+      "area": "太平角",
+      "category": "food",
+      "summary": "太平角一路 33 号一层，西餐和红酒，参考人均 ¥120。",
+      "minutes": 60,
+      "photos": [
+        "6b1d2048000000002903f5ef/01.webp",
+        "6b1d2048000000002903f5ef/05.webp"
+      ],
+      "source": "https://ditu.amap.com/place/B0J3CUF2BD"
+    },
+    {
+      "id": "trip-天贵酒店",
+      "name": "天贵酒店",
+      "area": "海泊桥",
+      "category": "food",
+      "summary": "家常炒菜，参考人均 ¥67。与海泊河早市搭配。",
+      "minutes": 60,
+      "photos": [],
+      "source": "https://uri.amap.com/search?city=370200&keyword=%E5%A4%A9%E8%B4%B5%E9%85%92%E5%BA%97"
+    },
+    {
+      "id": "trip-天和烧烤啤酒屋·温馨家园店",
+      "name": "天和烧烤啤酒屋·温馨家园店",
+      "area": "金坛路",
+      "category": "food",
+      "summary": "金坛路 3 号近延吉路。出发前核对店名和分店。",
+      "minutes": 60,
+      "photos": [],
+      "source": "https://gs.ctrip.com/html5/you/foods/fooddetail/5/11253888.html"
+    },
+    {
+      "id": "trip-老谢烧烤野馄饨·泰州一路店",
+      "name": "老谢烧烤野馄饨·泰州一路店",
+      "area": "江西路",
+      "category": "food",
+      "summary": "江西路 28 号旁巷内，肉串、烤筋、烤蔬菜配热馄饨。",
+      "minutes": 60,
+      "photos": [],
+      "source": "https://www.amap.com/place/B0FFGDELMO"
+    },
+    {
+      "id": "trip-丽轩·海鲜创意菜",
+      "name": "丽轩·海鲜创意菜",
+      "area": "极地金岸",
+      "category": "food",
+      "summary": "东海东路 58 号，沿岸往雕塑园走时吃午饭。",
+      "minutes": 60,
+      "photos": []
+    },
+    {
+      "id": "trip-靓湾 Blue",
+      "name": "靓湾 Blue",
+      "area": "银海大世界",
+      "category": "food",
+      "summary": "香草咖啡旁，海鲜青岛菜。饭后打车去雕塑园。",
+      "minutes": 60,
+      "photos": [],
+      "source": "https://www.amap.com/place/B0FFKRLV35"
+    },
+    {
+      "id": "qd-8f297270f799c466",
+      "name": "one coffee 奥帆中心店",
+      "area": "奥帆中心",
+      "category": "cafe",
+      "summary": "坐临海位看帆船，下午可沿码头走到燕儿岛。",
+      "minutes": 40,
+      "photos": [
+        "6a9ba5d7000000002802f5ea/13.webp"
+      ],
+      "source": "https://uri.amap.com/search?city=370200&keyword=one%20coffee%20%E5%A5%A5%E5%B8%86%E4%B8%AD%E5%BF%83%E5%BA%97"
+    },
+    {
+      "id": "qd-6d850dd58c530322",
+      "name": "威尔德 3.0",
+      "area": "燕儿岛",
+      "category": "cafe",
+      "summary": "复古陈设和窗景，看海前先歇脚。",
+      "minutes": 40,
+      "photos": [
+        "6a2276ad0000000038035184/06.webp",
+        "6b0026eb000000001603fb9c/06.webp"
+      ]
+    },
+    {
+      "id": "qd-4639c5e4f8e0843d",
+      "name": "one coffee 信号山店",
+      "area": "信号山",
+      "category": "cafe",
+      "summary": "山顶窗边俯瞰老城红瓦，留出上山时间。",
+      "minutes": 40,
+      "photos": [
+        "6a9ba5d7000000002802f5ea/16.webp"
+      ],
+      "source": "https://uri.amap.com/search?city=370200&keyword=one%20coffee%20%E4%BF%A1%E5%8F%B7%E5%B1%B1%E5%BA%97"
+    },
+    {
+      "id": "qd-0336053e70316ce8",
+      "name": "reef coffee（龙江路）",
+      "area": "龙江路",
+      "category": "cafe",
+      "summary": "逛大学路后歇脚，再去鲁迅公园。",
+      "minutes": 40,
+      "photos": []
+    },
+    {
+      "id": "qd-ba647aa2d9cf1e6d",
+      "name": "香草咖啡",
+      "area": "银海大世界",
+      "category": "cafe",
+      "summary": "找临海窗边座，早上先确认开门时间。",
+      "minutes": 40,
+      "photos": [],
+      "image": "https://k.sinaimg.cn/n/sinacn15/521/w1080h1041/20180417/6f81-fytnfyp6624564.jpg/w700d1q75cms.jpg",
+      "source": "https://www.amap.com/place/B0FFGA5XPU"
+    },
+    {
+      "id": "qd-5e7458c003bd45bb",
+      "name": "Sòf cafe musée",
+      "area": "太平角",
+      "category": "cafe",
+      "summary": "太平角一路 33 号，落地窗和露台，参考人均 ¥65。",
+      "minutes": 40,
+      "photos": [],
+      "image": "https://www.qingdaonews.com/images/2023-01/31/969521d6-2fc1-4525-ba01-317442ac54d6.jpg"
+    },
+    {
+      "id": "trip-刹那芳华海景 coffee & whiskey",
+      "name": "刹那芳华海景 coffee & whiskey",
+      "area": "太平角",
+      "category": "cafe",
+      "summary": "太平角一路 15 号。喝咖啡后沿老别墅走到海岸。",
+      "minutes": 40,
+      "photos": []
+    },
+    {
+      "id": "trip-花神海咖啡",
+      "name": "花神海咖啡",
+      "area": "海之恋",
+      "category": "cafe",
+      "summary": "公园里看海、取暖，适合风大的时候。",
+      "minutes": 40,
+      "context": "海之恋周边",
+      "photos": [
+        "69214888000000001e005d2b/04.webp"
+      ],
+      "source": "https://www.amap.com/place/B0JUDSTBHR"
+    },
+    {
+      "id": "trip-山港凯悦观海酒廊",
+      "name": "山港凯悦观海酒廊",
+      "area": "石老人",
+      "category": "play",
+      "summary": "订大堂窗边座看海聊天，楼下 BEBA 晚间有乐队。",
+      "minutes": 70,
+      "context": "石老人海岸",
+      "photos": [
+        "6961f57f0000000022038690/14.webp"
+      ],
+      "image": "https://assets.hyatt.com/content/dam/hyatt/hyattdam/images/2018/03/15/1223/Hyatt-Regency-Qingdao-P403-Bay-Lounge.jpg/Hyatt-Regency-Qingdao-P403-Bay-Lounge.16x9.jpg?imwidth=2560",
+      "source": "https://www.hyatt.com/hyatt-regency/zh-CN/qinhr-hyatt-regency-qingdao/dining"
+    },
+    {
+      "id": "trip-酒池星座 Bar Constellation",
+      "name": "酒池星座 Bar Constellation",
+      "area": "五四广场",
+      "category": "play",
+      "summary": "香港中路 8 号，威斯汀背面。鸡尾酒，订靠边桌，先问驻唱和 DJ。",
+      "minutes": 70,
+      "photos": [],
+      "source": "https://www.amap.com/place/B0FFIRFMYZ"
+    },
+    {
+      "id": "trip-强麦啤酒",
+      "name": "强麦啤酒",
+      "area": "黄县路",
+      "category": "play",
+      "summary": "黄县路 33 号 16 户，适合老城晚饭后喝精酿。",
+      "minutes": 70,
+      "photos": [],
+      "source": "https://strongaleworks.com/"
+    },
+    {
+      "id": "trip-香格里拉大堂酒廊",
+      "name": "香格里拉大堂酒廊",
+      "area": "五四广场",
+      "category": "play",
+      "summary": "香港中路 9 号，适合聊天，提前问活动和座位。",
+      "minutes": 70,
+      "photos": [],
+      "source": "https://www.amap.com/place/B0FFFF0J0R"
+    },
+    {
+      "id": "qd-a2f057d8ec8e3fc3",
+      "name": "太平角公园",
+      "area": "太平角",
+      "category": "sight",
+      "summary": "林荫路、老别墅和礁石海岸，16:15 前抵达看晚霞。",
+      "minutes": 45,
+      "photos": [],
+      "image": "https://img.guanhai.com.cn/a/10001/202104/e8dd3a889fbd50a0e27a77cfd24a7f58.jpeg"
+    },
+    {
+      "id": "qd-4ac46f90656eee98",
+      "name": "奥帆中心",
+      "area": "奥帆中心",
+      "category": "sight",
+      "summary": "沿码头看帆船，时间紧就在这里等晚霞。",
+      "minutes": 45,
+      "photos": [
+        "6af3f6a6000000002a02b2b7/12.webp"
+      ]
+    },
+    {
+      "id": "qd-bab46df6d1b6ed22",
+      "name": "燕儿岛山公园",
+      "area": "燕儿岛",
+      "category": "sight",
+      "summary": "海边木栈道和岩壁，沿山公园散步。",
+      "minutes": 45,
+      "photos": []
+    },
+    {
+      "id": "qd-luxun",
+      "name": "鲁迅公园",
+      "area": "老城",
+      "category": "sight",
+      "summary": "红礁石海岸，人多就留在公园看晚霞。",
+      "minutes": 45,
+      "photos": [
+        "6a3fc6a50000000020038c29/07.webp"
+      ]
+    },
+    {
+      "id": "qd-qinyu",
+      "name": "琴屿路",
+      "area": "老城",
+      "category": "sight",
+      "summary": "沿海看晚霞，热门机位人多时往鲁迅公园走。",
+      "minutes": 45,
+      "photos": [
+        "6b0026eb000000001603fb9c/17.webp",
+        "6a3fc6a50000000020038c29/06.webp"
+      ]
+    },
+    {
+      "id": "qd-dbf943029db1f8ad",
+      "name": "西陵峡一路",
+      "area": "青岛站",
+      "category": "sight",
+      "summary": "街巷尽头看海，适合接李慰农公园。",
+      "minutes": 30,
+      "photos": [
+        "6a3fc6a50000000020038c29/09.webp"
+      ]
+    },
+    {
+      "id": "qd-9df9854dd3fa7cab",
+      "name": "西陵峡三路",
+      "area": "青岛站",
+      "category": "sight",
+      "summary": "通海街巷，沿路散步到西陵峡一路。",
+      "minutes": 30,
+      "context": "西陵峡街景",
+      "photos": [
+        "6969a067000000001a02ede4/01.webp"
+      ]
+    },
+    {
+      "id": "qd-1beeb68dfc840c56",
+      "name": "李慰农公园",
+      "area": "青岛站",
+      "category": "sight",
+      "summary": "远眺海岸和栈桥，适合短程折返。",
+      "minutes": 45,
+      "context": "西陵峡一路",
+      "photos": [
+        "6a3fc6a50000000020038c29/09.webp"
+      ]
+    },
+    {
+      "id": "qd-2d1a44c033ca26f9",
+      "name": "海之恋公园",
+      "area": "海游路",
+      "category": "sight",
+      "summary": "2 号线海游路 A 口步行约 600 米，看芦苇、草坡和礁石。",
+      "minutes": 45,
+      "photos": [
+        "69214888000000001e005d2b/11.webp",
+        "69214888000000001e005d2b/04.webp",
+        "6a3fc6a50000000020038c29/02.webp"
+      ]
+    },
+    {
+      "id": "qd-eedc40cef3f5eacd",
+      "name": "青岛雕塑园",
+      "area": "崂山",
+      "category": "sight",
+      "summary": "从 1 号门走海边栈道，风大就缩短步行。",
+      "minutes": 45,
+      "photos": [
+        "6afeeea2000000002b03d3e4/07.webp",
+        "6afeeea2000000002b03d3e4/05.webp"
+      ]
+    },
+    {
+      "id": "qd-f26faf05ff0a9513",
+      "name": "海之风广场",
+      "area": "东岸",
+      "category": "sight",
+      "summary": "沿岸经过极地海洋公园外侧，向东接雕塑园。",
+      "minutes": 45,
+      "context": "东岸步道",
+      "photos": [
+        "68c562ce000000001d03bf21/12.webp"
+      ]
+    },
+    {
+      "id": "qd-4c8bcd7a4568e3c4",
+      "name": "石老人海水浴场",
+      "area": "石老人",
+      "category": "sight",
+      "summary": "看开阔海面，16:15 到海边，再到凯悦小酌。",
+      "minutes": 45,
+      "photos": [
+        "6961f57f0000000022038690/14.webp",
+        "6b21aea400000000130045cf/02.webp",
+        "6b21aea400000000130045cf/10.webp"
+      ]
+    },
+    {
+      "id": "qd-4d9d24955bd050c1",
+      "name": "小麦岛",
+      "area": "麦岛",
+      "category": "sight",
+      "summary": "走外侧海岸，人多时改去银海大世界。",
+      "minutes": 45,
+      "photos": [
+        "6b0283d4000000001802809d/13.webp",
+        "6961f57f0000000022038690/16.webp"
+      ]
+    },
+    {
+      "id": "qd-3e96521e3f06e2eb",
+      "name": "流清河沙滩",
+      "area": "崂山",
+      "category": "sight",
+      "summary": "看山脚沙滩，确认当天往返交通。",
+      "minutes": 45,
+      "photos": [
+        "6ade98ad000000001802b7a3/02.webp"
+      ]
+    },
+    {
+      "id": "qd-2f88b24cab7777ff",
+      "name": "东麦窑村环山栈道",
+      "area": "崂山",
+      "category": "sight",
+      "summary": "从高处俯看海湾，先确认步道开放。",
+      "minutes": 45,
+      "photos": [
+        "6ade98ad000000001802b7a3/06.webp"
+      ]
+    },
+    {
+      "id": "qd-4245c707afa7dbe4",
+      "name": "东麦窑",
+      "area": "崂山",
+      "category": "sight",
+      "summary": "村里吃家常菜，先问鱼和海鲜单价。",
+      "minutes": 45,
+      "context": "村旁环山步道",
+      "photos": [
+        "6ade98ad000000001802b7a3/06.webp"
+      ]
+    },
+    {
+      "id": "qd-84d515ab220595db",
+      "name": "福山支路",
+      "area": "老城",
+      "category": "sight",
+      "summary": "坡道望海，接金口一路。",
+      "minutes": 30,
+      "photos": [
+        "6b0a5b64000000002a02d675/10.webp",
+        "6961f57f0000000022038690/08.webp"
+      ]
+    },
+    {
+      "id": "qd-ff9f2e979a4985ca",
+      "name": "金口一路",
+      "area": "老城",
+      "category": "sight",
+      "summary": "沿街慢走，接小鱼山。",
+      "minutes": 30,
+      "context": "附近福山支路",
+      "photos": [
+        "6b0a5b64000000002a02d675/10.webp"
+      ]
+    },
+    {
+      "id": "qd-xiaoyushan",
+      "name": "小鱼山公园",
+      "area": "老城",
+      "category": "sight",
+      "summary": "俯瞰红瓦和第一海水浴场。",
+      "minutes": 45,
+      "photos": [
+        "6a3fc6a50000000020038c29/04.webp",
+        "6b0283d4000000001802809d/10.webp"
+      ]
+    },
+    {
+      "id": "qd-f0dcfa063c784df0",
+      "name": "音乐广场",
+      "area": "五四广场",
+      "category": "sight",
+      "summary": "返程前沿海短走，给取行李留时间。",
+      "minutes": 45,
+      "photos": []
+    },
+    {
+      "id": "qd-2735559334ae1a55",
+      "name": "大学路",
+      "area": "老城",
+      "category": "sight",
+      "summary": "黄县支路进中古店，再逛陶器和玩具。",
+      "minutes": 45,
+      "photos": []
+    },
+    {
+      "id": "qd-efdbf50d2d28d87a",
+      "name": "龙江路",
+      "area": "老城",
+      "category": "sight",
+      "summary": "街巷咖啡和散步，可接鲁迅公园。",
+      "minutes": 45,
+      "photos": []
+    },
+    {
+      "id": "trip-银鱼巷",
+      "name": "银鱼巷",
+      "area": "青岛站",
+      "category": "sight",
+      "summary": "中古首饰、老玩具，先查开门时间。",
+      "minutes": 45,
+      "photos": [],
+      "image": "https://rmt-oss.guanhai.com.cn/45c4a0a370724ae6903b47081be4a26e.jpg-kitchen_watermark"
+    },
+    {
+      "id": "trip-广兴里",
+      "name": "广兴里",
+      "area": "大鲍岛",
+      "category": "sight",
+      "summary": "海泊路 63 号，逛老里院。214 室古着店信息待确认。",
+      "minutes": 45,
+      "photos": [],
+      "source": "https://uri.amap.com/search?city=370200&keyword=%E5%B9%BF%E5%85%B4%E9%87%8C"
+    },
+    {
+      "id": "qd-b9ae9b174c2155a8",
+      "name": "海泊河农贸市场",
+      "area": "海泊河",
+      "category": "shop",
+      "summary": "早市挑海鲜，先问啤酒屋加工费用。",
+      "minutes": 25,
+      "photos": []
+    },
+    {
+      "id": "trip-MENTA VINTAGE 漂洋过海中古店",
+      "name": "MENTA VINTAGE 漂洋过海中古店",
+      "area": "大学路",
+      "category": "shop",
+      "summary": "大学路 14 号后门 9 号楼，从黄县支路进。",
+      "minutes": 25,
+      "photos": [],
+      "source": "https://www.amap.com/place/B0J6GSHAK1"
+    },
+    {
+      "id": "trip-绿野古着",
+      "name": "绿野古着",
+      "area": "大学路",
+      "category": "shop",
+      "summary": "挑复古衣服，先查营业时间。",
+      "minutes": 25,
+      "photos": [],
+      "source": "https://uri.amap.com/search?city=370200&keyword=%E7%BB%BF%E9%87%8E%E5%8F%A4%E7%9D%80"
+    },
+    {
+      "id": "trip-去野商店",
+      "name": "去野商店",
+      "area": "大学路",
+      "category": "shop",
+      "summary": "手作陶器，接黄县支路。",
+      "minutes": 25,
+      "photos": [],
+      "source": "https://uri.amap.com/search?city=370200&keyword=%E5%8E%BB%E9%87%8E%E5%95%86%E5%BA%97"
+    },
+    {
+      "id": "trip-竹间杂货铺",
+      "name": "竹间杂货铺",
+      "area": "大学路",
+      "category": "shop",
+      "summary": "手工小物，逛完可去龙江路。",
+      "minutes": 25,
+      "photos": [],
+      "source": "https://uri.amap.com/search?city=370200&keyword=%E7%AB%B9%E9%97%B4%E6%9D%82%E8%B4%A7%E9%93%BA"
+    },
+    {
+      "id": "trip-NIPPORI·日暮里",
+      "name": "NIPPORI·日暮里",
+      "area": "大学路",
+      "category": "shop",
+      "summary": "中古玩具和卡通周边。",
+      "minutes": 25,
+      "photos": [],
+      "source": "https://uri.amap.com/search?city=370200&keyword=NIPPORI%C2%B7%E6%97%A5%E6%9A%AE%E9%87%8C"
+    },
+    {
+      "id": "trip-羁言与伴",
+      "name": "羁言与伴",
+      "area": "大学路",
+      "category": "shop",
+      "summary": "有趣的玩具店，与日暮里一起逛。",
+      "minutes": 25,
+      "photos": []
+    },
+    {
+      "id": "trip-C-ONE Vintage Jewelry Studio",
+      "name": "C-ONE Vintage Jewelry Studio",
+      "area": "银鱼巷",
+      "category": "shop",
+      "summary": "复古首饰、中古包和衣服。",
+      "minutes": 25,
+      "photos": [],
+      "source": "https://uri.amap.com/search?city=370200&keyword=C-ONE%20Vintage%20Jewelry%20Studio"
+    },
+    {
+      "id": "trip-LULU玩具公社",
+      "name": "LULU玩具公社",
+      "area": "银鱼巷",
+      "category": "shop",
+      "summary": "经典玩具和周边。",
+      "minutes": 25,
+      "photos": [],
+      "source": "https://uri.amap.com/search?city=370200&keyword=LULU%E7%8E%A9%E5%85%B7%E5%85%AC%E7%A4%BE"
+    },
+    {
+      "id": "trip-四脚公园PPT",
+      "name": "四脚公园PPT",
+      "area": "银鱼巷",
+      "category": "shop",
+      "summary": "插画和文创小物。",
+      "minutes": 25,
+      "photos": [],
+      "source": "https://uri.amap.com/search?city=370200&keyword=%E5%9B%9B%E8%84%9A%E5%85%AC%E5%9B%ADPPT"
+    },
+    {
+      "id": "qd-1bacfeb17d4d9ba8",
+      "name": "SODA",
+      "area": "选货店",
+      "category": "shop",
+      "summary": "日系服饰，先核对门店。",
+      "minutes": 25,
+      "context": "SODA 与 SOGATA 合辑",
+      "photos": [
+        "6a76dff2000000002500b155/02.webp",
+        "6a76dff2000000002500b155/07.webp"
+      ],
+      "source": "https://uri.amap.com/search?city=370200&keyword=SODA"
+    },
+    {
+      "id": "qd-c63986665d486141",
+      "name": "SOGATA",
+      "area": "选货店",
+      "category": "shop",
+      "summary": "选货店，先核对位置。",
+      "minutes": 25,
+      "context": "SODA 与 SOGATA 合辑",
+      "photos": [
+        "6a76dff2000000002500b155/07.webp",
+        "6a76dff2000000002500b155/02.webp"
+      ],
+      "source": "https://uri.amap.com/search?city=370200&keyword=SOGATA"
+    },
+    {
+      "id": "qd-ba08bae8ad42957e",
+      "name": "良友书坊",
+      "area": "老城",
+      "category": "shop",
+      "summary": "风大时逛书店。",
+      "minutes": 25,
+      "photos": [
+        "6adcb050000000002a01fbb9/16.webp"
+      ],
+      "source": "https://uri.amap.com/search?city=370200&keyword=%E8%89%AF%E5%8F%8B%E4%B9%A6%E5%9D%8A"
+    }
+  ],
+  "days": [
+    {
+      "date": "2027-01-01",
+      "sunset": "16:54",
+      "slots": [
+        {
+          "label": "午餐",
+          "time": "12:45",
+          "ids": [
+            "qd-958bfc68912f4b8f",
+            "trip-双合园·湛山店",
+            "trip-众品老方子锅贴甜沫·栈桥店",
+            "qd-9076d0ef2c11dbe4",
+            "trip-海燕私房菜馆"
+          ]
+        },
+        {
+          "label": "下午",
+          "time": "14:30",
+          "ids": [
+            "qd-8f297270f799c466",
+            "qd-5e7458c003bd45bb",
+            "trip-刹那芳华海景 coffee & whiskey",
+            "qd-6d850dd58c530322",
+            "qd-4639c5e4f8e0843d",
+            "qd-0336053e70316ce8",
+            "qd-4ac46f90656eee98",
+            "qd-2735559334ae1a55",
+            "qd-efdbf50d2d28d87a",
+            "trip-银鱼巷"
+          ]
+        },
+        {
+          "label": "逛店",
+          "time": "14:00",
+          "ids": [
+            "trip-MENTA VINTAGE 漂洋过海中古店",
+            "trip-绿野古着",
+            "trip-去野商店",
+            "trip-竹间杂货铺",
+            "trip-NIPPORI·日暮里",
+            "trip-羁言与伴",
+            "trip-C-ONE Vintage Jewelry Studio",
+            "trip-LULU玩具公社",
+            "trip-四脚公园PPT",
+            "qd-1bacfeb17d4d9ba8",
+            "qd-c63986665d486141",
+            "qd-ba08bae8ad42957e",
+            "trip-银鱼巷",
+            "trip-广兴里",
+            "qd-2735559334ae1a55"
+          ]
+        },
+        {
+          "label": "晚霞",
+          "time": "16:15",
+          "ids": [
+            "qd-a2f057d8ec8e3fc3",
+            "qd-bab46df6d1b6ed22",
+            "qd-luxun",
+            "qd-qinyu",
+            "qd-9df9854dd3fa7cab",
+            "qd-dbf943029db1f8ad",
+            "qd-1beeb68dfc840c56",
+            "qd-4ac46f90656eee98"
+          ]
+        },
+        {
+          "label": "晚餐",
+          "time": "18:15",
+          "ids": [
+            "qd-shitou",
+            "qd-88d00599958973c8",
+            "trip-天和烧烤啤酒屋·温馨家园店",
+            "trip-老谢烧烤野馄饨·泰州一路店",
+            "qd-6892e3794e0094db",
+            "trip-啾啾 JIUJIU bistro",
+            "qd-fc52e0e5bb9d6b8b",
+            "qd-b2488424c093a13f",
+            "qd-6cf530d71fb559ad",
+            "qd-55a9309c85f8a382",
+            "qd-4b39c7eb9038b28f",
+            "trip-天贵酒店",
+            "trip-海燕私房菜馆"
+          ]
+        },
+        {
+          "label": "小酌",
+          "time": "19:45",
+          "ids": [
+            "trip-山港凯悦观海酒廊",
+            "trip-酒池星座 Bar Constellation",
+            "trip-强麦啤酒",
+            "trip-香格里拉大堂酒廊"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "title": "太平角的晚霞",
+          "hint": "海景咖啡、老别墅和原浆",
+          "stops": [
+            {
+              "id": "qd-958bfc68912f4b8f",
+              "time": "12:45"
+            },
+            {
+              "id": "qd-5e7458c003bd45bb",
+              "time": "14:30"
+            },
+            {
+              "id": "qd-a2f057d8ec8e3fc3",
+              "time": "16:00"
+            },
+            {
+              "id": "qd-88d00599958973c8",
+              "time": "17:45"
+            }
+          ]
+        },
+        {
+          "title": "帆船与海边木栈道",
+          "hint": "奥帆中心和燕儿岛",
+          "stops": [
+            {
+              "id": "qd-8f297270f799c466",
+              "time": "14:30"
+            },
+            {
+              "id": "qd-4ac46f90656eee98",
+              "time": "15:20"
+            },
+            {
+              "id": "qd-bab46df6d1b6ed22",
+              "time": "16:15"
+            }
+          ]
+        },
+        {
+          "title": "古着与老城窗景",
+          "hint": "黄县支路进店，15:50 前准备下山",
+          "stops": [
+            {
+              "id": "trip-MENTA VINTAGE 漂洋过海中古店",
+              "time": "14:00"
+            },
+            {
+              "id": "trip-绿野古着",
+              "time": "14:30"
+            },
+            {
+              "id": "qd-4639c5e4f8e0843d",
+              "time": "15:00"
+            },
+            {
+              "id": "qd-luxun",
+              "time": "16:15"
+            },
+            {
+              "id": "qd-qinyu",
+              "time": "17:00"
+            }
+          ]
+        },
+        {
+          "title": "银鱼巷与西陵峡",
+          "hint": "中古玩具、通海街道和海鲜",
+          "stops": [
+            {
+              "id": "trip-海燕私房菜馆",
+              "time": "12:45"
+            },
+            {
+              "id": "trip-LULU玩具公社",
+              "time": "14:10"
+            },
+            {
+              "id": "trip-C-ONE Vintage Jewelry Studio",
+              "time": "14:40"
+            },
+            {
+              "id": "qd-9df9854dd3fa7cab",
+              "time": "15:40"
+            },
+            {
+              "id": "qd-dbf943029db1f8ad",
+              "time": "16:10"
+            },
+            {
+              "id": "qd-1beeb68dfc840c56",
+              "time": "16:40"
+            },
+            {
+              "id": "qd-shitou",
+              "time": "18:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "sunset": "16:55",
+      "slots": [
+        {
+          "label": "上午",
+          "time": "09:30",
+          "ids": [
+            "qd-2d1a44c033ca26f9",
+            "qd-4d9d24955bd050c1",
+            "qd-ba647aa2d9cf1e6d",
+            "trip-花神海咖啡",
+            "qd-3e96521e3f06e2eb",
+            "qd-84d515ab220595db",
+            "qd-ff9f2e979a4985ca",
+            "qd-xiaoyushan",
+            "qd-b9ae9b174c2155a8",
+            "qd-2735559334ae1a55"
+          ]
+        },
+        {
+          "label": "午餐",
+          "time": "12:00",
+          "ids": [
+            "trip-丽轩·海鲜创意菜",
+            "trip-靓湾 Blue",
+            "trip-双合园·大尧三路店",
+            "qd-9076d0ef2c11dbe4",
+            "qd-a6e1e2a9df8dab24",
+            "trip-天贵酒店",
+            "qd-4245c707afa7dbe4",
+            "trip-海燕私房菜馆"
+          ]
+        },
+        {
+          "label": "下午",
+          "time": "14:00",
+          "ids": [
+            "qd-eedc40cef3f5eacd",
+            "qd-f26faf05ff0a9513",
+            "qd-4c8bcd7a4568e3c4",
+            "qd-2f88b24cab7777ff",
+            "qd-4639c5e4f8e0843d",
+            "qd-luxun",
+            "qd-qinyu",
+            "qd-efdbf50d2d28d87a",
+            "trip-广兴里",
+            "trip-山港凯悦观海酒廊"
+          ]
+        },
+        {
+          "label": "逛店",
+          "time": "14:00",
+          "ids": [
+            "trip-MENTA VINTAGE 漂洋过海中古店",
+            "trip-绿野古着",
+            "trip-去野商店",
+            "trip-竹间杂货铺",
+            "trip-NIPPORI·日暮里",
+            "trip-羁言与伴",
+            "trip-C-ONE Vintage Jewelry Studio",
+            "trip-LULU玩具公社",
+            "trip-四脚公园PPT",
+            "qd-1bacfeb17d4d9ba8",
+            "qd-c63986665d486141",
+            "qd-ba08bae8ad42957e",
+            "trip-银鱼巷",
+            "trip-广兴里",
+            "qd-2735559334ae1a55"
+          ]
+        },
+        {
+          "label": "晚餐",
+          "time": "18:15",
+          "ids": [
+            "qd-shitou",
+            "qd-88d00599958973c8",
+            "trip-天和烧烤啤酒屋·温馨家园店",
+            "trip-老谢烧烤野馄饨·泰州一路店",
+            "qd-6892e3794e0094db",
+            "trip-啾啾 JIUJIU bistro",
+            "qd-fc52e0e5bb9d6b8b",
+            "qd-b2488424c093a13f",
+            "qd-6cf530d71fb559ad",
+            "qd-55a9309c85f8a382",
+            "qd-4b39c7eb9038b28f",
+            "trip-天贵酒店",
+            "trip-海燕私房菜馆"
+          ]
+        },
+        {
+          "label": "小酌",
+          "time": "19:45",
+          "ids": [
+            "trip-山港凯悦观海酒廊",
+            "trip-酒池星座 Bar Constellation",
+            "trip-强麦啤酒",
+            "trip-香格里拉大堂酒廊"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "title": "冬日海岸漫步",
+          "hint": "晴天 · 顺着海岸向东走，16:15 前到海边",
+          "stops": [
+            {
+              "id": "qd-ba647aa2d9cf1e6d",
+              "time": "09:15"
+            },
+            {
+              "id": "qd-2d1a44c033ca26f9",
+              "time": "10:30"
+            },
+            {
+              "id": "trip-丽轩·海鲜创意菜",
+              "time": "12:00"
+            },
+            {
+              "id": "qd-f26faf05ff0a9513",
+              "time": "13:15"
+            },
+            {
+              "id": "qd-eedc40cef3f5eacd",
+              "time": "14:15"
+            },
+            {
+              "id": "qd-4c8bcd7a4568e3c4",
+              "time": "15:45"
+            },
+            {
+              "id": "trip-山港凯悦观海酒廊",
+              "time": "16:45"
+            },
+            {
+              "id": "trip-老谢烧烤野馄饨·泰州一路店",
+              "time": "18:30"
+            }
+          ]
+        },
+        {
+          "title": "海景窗边",
+          "hint": "风大 · 缩短步行，室内看海",
+          "stops": [
+            {
+              "id": "qd-4d9d24955bd050c1",
+              "time": "09:30"
+            },
+            {
+              "id": "qd-ba647aa2d9cf1e6d",
+              "time": "11:00"
+            },
+            {
+              "id": "trip-靓湾 Blue",
+              "time": "12:15"
+            },
+            {
+              "id": "qd-eedc40cef3f5eacd",
+              "time": "14:15"
+            },
+            {
+              "id": "trip-山港凯悦观海酒廊",
+              "time": "16:15"
+            }
+          ]
+        },
+        {
+          "title": "山海与渔村",
+          "hint": "崂山 · 出发前确认交通和步道开放",
+          "stops": [
+            {
+              "id": "qd-3e96521e3f06e2eb",
+              "time": "09:30"
+            },
+            {
+              "id": "qd-4245c707afa7dbe4",
+              "time": "11:30"
+            },
+            {
+              "id": "qd-2f88b24cab7777ff",
+              "time": "13:15"
+            }
+          ]
+        },
+        {
+          "title": "老城与古着",
+          "hint": "福山支路、街坊小馆和琴屿路",
+          "stops": [
+            {
+              "id": "qd-84d515ab220595db",
+              "time": "09:30"
+            },
+            {
+              "id": "qd-ff9f2e979a4985ca",
+              "time": "10:15"
+            },
+            {
+              "id": "qd-xiaoyushan",
+              "time": "11:00"
+            },
+            {
+              "id": "qd-9076d0ef2c11dbe4",
+              "time": "12:00"
+            },
+            {
+              "id": "trip-MENTA VINTAGE 漂洋过海中古店",
+              "time": "13:20"
+            },
+            {
+              "id": "qd-4639c5e4f8e0843d",
+              "time": "14:20"
+            },
+            {
+              "id": "qd-luxun",
+              "time": "16:00"
+            },
+            {
+              "id": "qd-qinyu",
+              "time": "16:50"
+            },
+            {
+              "id": "qd-shitou",
+              "time": "18:00"
+            }
+          ]
+        },
+        {
+          "title": "早市和海鲜加工",
+          "hint": "提前问加工费，下午转去雕塑园",
+          "stops": [
+            {
+              "id": "qd-b9ae9b174c2155a8",
+              "time": "08:30"
+            },
+            {
+              "id": "qd-a6e1e2a9df8dab24",
+              "time": "11:00"
+            },
+            {
+              "id": "qd-eedc40cef3f5eacd",
+              "time": "14:00"
+            },
+            {
+              "id": "qd-4c8bcd7a4568e3c4",
+              "time": "16:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2027-01-03",
+      "sunset": "16:56",
+      "slots": [
+        {
+          "label": "上午",
+          "time": "09:00",
+          "ids": [
+            "qd-dbf943029db1f8ad",
+            "qd-9df9854dd3fa7cab",
+            "qd-1beeb68dfc840c56",
+            "qd-f0dcfa063c784df0",
+            "qd-8f297270f799c466",
+            "qd-84d515ab220595db",
+            "qd-ff9f2e979a4985ca",
+            "trip-银鱼巷",
+            "qd-a2f057d8ec8e3fc3",
+            "qd-5e7458c003bd45bb",
+            "trip-众品老方子锅贴甜沫·青岛旗舰店"
+          ]
+        },
+        {
+          "label": "逛店",
+          "time": "10:30",
+          "ids": [
+            "trip-MENTA VINTAGE 漂洋过海中古店",
+            "trip-绿野古着",
+            "trip-去野商店",
+            "trip-竹间杂货铺",
+            "trip-NIPPORI·日暮里",
+            "trip-羁言与伴",
+            "trip-C-ONE Vintage Jewelry Studio",
+            "trip-LULU玩具公社",
+            "trip-四脚公园PPT",
+            "qd-1bacfeb17d4d9ba8",
+            "qd-c63986665d486141",
+            "qd-ba08bae8ad42957e",
+            "trip-银鱼巷",
+            "trip-广兴里",
+            "qd-2735559334ae1a55"
+          ]
+        },
+        {
+          "label": "午餐",
+          "time": "11:15",
+          "ids": [
+            "qd-9076d0ef2c11dbe4",
+            "trip-海燕私房菜馆",
+            "trip-众品老方子锅贴甜沫·栈桥店",
+            "qd-9bec56dfe53e22f7",
+            "trip-啾啾 JIUJIU bistro"
+          ]
+        }
+      ],
+      "routes": [
+        {
+          "title": "青岛站 · 老城短线",
+          "hint": "适合 14:30 后发车，确认寄存再走",
+          "stops": [
+            {
+              "id": "qd-9df9854dd3fa7cab",
+              "time": "09:00"
+            },
+            {
+              "id": "qd-dbf943029db1f8ad",
+              "time": "09:40"
+            },
+            {
+              "id": "qd-1beeb68dfc840c56",
+              "time": "10:20"
+            },
+            {
+              "id": "qd-9076d0ef2c11dbe4",
+              "time": "11:20"
+            }
+          ]
+        },
+        {
+          "title": "青岛北站 · 看帆船",
+          "hint": "时间充裕再去沧口吃锅贴",
+          "stops": [
+            {
+              "id": "qd-8f297270f799c466",
+              "time": "09:00"
+            },
+            {
+              "id": "qd-9bec56dfe53e22f7",
+              "time": "11:30"
+            }
+          ]
+        },
+        {
+          "title": "机场或早班车",
+          "hint": "短走后回酒店取行李，预留进站时间",
+          "stops": [
+            {
+              "id": "qd-f0dcfa063c784df0",
+              "time": "09:00"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

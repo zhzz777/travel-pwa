@@ -3,6 +3,8 @@ import { useOnline } from '../app/network'
 import { useCallback, useMemo, useState } from 'react'
 import type { RefObject } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { DayOverview } from '../components/DayOverview'
+import { mapConfig } from '../map/loader'
 import { TravelMap } from '../components/TravelMap'
 import { ArticleLink, CatalogSearch } from '../components/CatalogControls'
 import { LibraryStatusCard } from '../components/LibraryStatus'
@@ -45,7 +47,7 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
   const { places, points, scope, confirmed } = useMemo(() => {
     const scope = day ? {
       title: day + ' 行程',
-      places: (planned ?? []).filter((entry) => entry.date === day).sort(byPlanOrder).flatMap((entry) => {
+      places: (planned ?? []).filter((entry) => entry.date === day && !entry.tentative && !entry.skipped).sort(byPlanOrder).flatMap((entry) => {
         const place = catalog.placeById.get(entry.placeId)
         return place ? [place] : []
       }),
@@ -56,7 +58,11 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
   const preview = useMemo(() => online && view === 'map' && showPending ? pendingMap(places, candidatePreviews)
     : undefined, [online, view, showPending, places, candidatePreviews])
   const pins = useMemo<MapPin[]>(() => (preview ? [...points, ...preview.pins] : points)
-    .map((point) => ({ ...point, category: catalog.placeById.get(point.id)?.category })), [points, preview, catalog])
+    .map((point: MapPin) => {
+      const number = day && !point.preview ? scope.places.findIndex(p => p.id === point.id) + 1 : 0
+      return { ...point, name: number ? number + ' · ' + point.name : point.name,
+        category: catalog.placeById.get(point.id)?.category }
+    }), [points, preview, catalog, day, scope])
   const selectPins = useCallback((keys: string[]) => {
     const point = keys.length === 1 ? pins.find((pin) => pinKey(pin) === keys[0]) : undefined
     if (point && (!point.preview || point.preview.kind === 'candidate')) {
@@ -85,15 +91,16 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
     setSelection([])
     setParams(next, { replace: true })
   }
-  const mapView = online && view === 'map'
+  const overview = day && (!online || mapConfig().state !== 'ready')
+  const mapView = online && !overview && view === 'map'
   const scopeKey = JSON.stringify([catalog.batchId, query, category, review, guideId, routeId, day, showPending])
   return <section className={mapView ? 'catalog-page explore' : 'catalog-page'}>
     <div className="explore-tools">
       <div className="explore-search">
         <CatalogSearch label="搜索地点" value={query} change={(value) => setFilter('q', value)} />
-        <button className="button secondary" disabled={!online} onClick={() => setFilter('view', mapView ? 'list' : '')}>
+        <button className="button secondary" disabled={!online || !!overview} onClick={() => setFilter('view', mapView ? 'list' : '')}>
           <Icon name={mapView ? 'list' : 'map'} width="18" />
-          {!online ? '离线地点列表' : mapView ? '列表' : '地图'}
+          {overview ? '方位图' : !online ? '离线地点列表' : mapView ? '列表' : '地图'}
         </button>
       </div>
       {scope.title && <div className="guide-filter"><span>来自《{scope.title}》</span>
@@ -104,6 +111,7 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
           aria-pressed={category === id} onClick={() => setFilter('category', id)}><Icon name={id as keyof typeof categoryLabel} width="17" height="17" />{name}</button>)}
       </div>
     </div>
+    {overview && <DayOverview places={scope.places}/>}
     {!mapView && <>
     <details className="map-preferences" open={review !== '' || undefined}>
       <summary><Icon name="pin" width="18" />地图设置与核对状态<Icon name="chevron" width="17" /></summary>
@@ -163,7 +171,7 @@ export function PlacesPage({ library, catalog, user, session, wasOpened, onOpen,
     {!mapView && places.length > 0 && <section className="article-block place-results">
       <h2>{pins.length ? '地点列表' : '待核对地点'} <small>{places.length}</small></h2>
       <ul className="place-list">{places.map((place, index) => <li key={place.id + ':' + index}>
-        <ArticleLink to={'/place/' + encodeURIComponent(place.id)} title={place.name}
+        <ArticleLink to={'/place/' + encodeURIComponent(place.id)} title={day ? (scope.places.findIndex(p => p.id === place.id)+1)+' · '+place.name : place.name}
           subtitle={categoryLabel[place.category] + (place.status === 'pending' ? ' · 位置待核对' :
             ' · ' + place.address + (position ? ' · 直线距离约 ' + straightDistance(position, place.coord) : ''))} />
       </li>)}</ul>
